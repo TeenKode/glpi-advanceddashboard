@@ -1,0 +1,49 @@
+# Changelog
+
+Toutes les évolutions notables du plugin sont listées ici.
+Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le plugin utilise
+le [versionnage sémantique](https://semver.org/lang/fr/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-11-14
+
+### Ajouté
+
+- Compatibilité GLPI 12.0.
+- Sources de données (menu *Configuration*) :
+  - requêtes SQL `SELECT` (ou `WITH … SELECT`) exécutées en lecture seule avec des
+    garde-fous : une seule instruction, pas de commentaires, motifs interdits, délai
+    d'exécution (`max_statement_time` MariaDB / `max_execution_time` MySQL) et nombre de
+    lignes limités ;
+  - éditeur de requête visuel en étapes (données, colonnes, filtres, tri) : tables
+    nommées d'après l'objet GLPI, type SQL de chaque colonne, agrégations
+    `COUNT/SUM/AVG/MIN/MAX` et `COUNT DISTINCT`, regroupement par période (jour, semaine,
+    mois, année), filtres adaptés à l'opérateur (liste, bornes, dates relatives :
+    aujourd'hui, il y a 7 jours…), tri sur les colonnes du résultat, SQL généré mis à
+    jour en direct ;
+  - aperçu des résultats avant l'enregistrement ;
+  - formulaire standard de GLPI (gabarit Twig) avec une alerte si le script du plugin ne
+    se charge pas.
+- Tableaux de bord (menu *Outils*) :
+  - grille GridStack de 12 colonnes et de lignes de 80 px : glisser-déposer,
+    redimensionnement et sauvegarde automatique des positions ; cartes empilées sur une
+    colonne sur les écrans étroits ;
+  - page de visualisation dédiée et rafraîchissement automatique optionnel de chaque carte.
+- Cartes : 17 types de widgets du cœur de GLPI (courbes, aires, multi-séries, barres,
+  barres empilées, secteurs, anneaux, grands nombres, nombres multiples, tableau,
+  Markdown), correspondance des colonnes automatique ou manuelle, options de graphique
+  (palette, légende, valeurs, points, dégradé…), aperçu en direct à la taille réelle de la
+  carte.
+- Intégration aux tableaux de bord natifs : chaque source active est proposée dans le
+  sélecteur de cartes de GLPI (groupe « Advanced dashboards »), en version simple et
+  multi-séries.
+- Droit dédié « Advanced Dashboards » (Lecture / Mise à jour) avec cloisonnement par
+  entité, réglable dans un onglet des profils.
+- JS et CSS servis par `front/asset.php` : le plugin fonctionne même si le serveur web
+  répond lui-même aux fichiers statiques.
+- Contenu de démonstration à l'installation : 2 sources et 1 tableau de bord d'exemple.
+- Traductions anglaise et française.
+
+[Unreleased]: https://github.com/loonaire/glpi-advanceddashboard/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/loonaire/glpi-advanceddashboard/releases/tag/1.0.0

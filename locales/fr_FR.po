@@ -1,0 +1,503 @@
+# Advanced Dashboards plugin for GLPI.
+# French translations.
+#
+msgid ""
+msgstr "Project-Id-Version: advanceddashboard 1.0.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-11-13 12:00+0000\nPO-Revision-Date: 2026-11-13 12:00+0000\nLast-Translator: \nLanguage-Team: \nLanguage: fr_FR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "%1$d of %2$d rows"
+msgstr "%1$d lignes sur %2$d"
+
+msgid "%1$s (multi series)"
+msgstr "%1$s (multi-séries)"
+
+msgid "30 days ago"
+msgstr "Il y a 30 jours"
+
+msgid "7 days ago"
+msgstr "Il y a 7 jours"
+
+msgid "A data source is required for this widget type."
+msgstr "Une source de données est requise pour ce type de widget."
+
+msgid "Add a card"
+msgstr "Ajouter une carte"
+
+msgid "Add a column"
+msgstr "Ajouter une colonne"
+
+msgid "Add a dashboard"
+msgstr "Ajouter un tableau de bord"
+
+msgid "Add a data source"
+msgstr "Ajouter une source de données"
+
+msgid "Add a filter"
+msgstr "Ajouter un filtre"
+
+msgid "Add an order"
+msgstr "Ajouter un tri"
+
+msgid "Advanced Dashboards"
+msgstr "Tableaux de bord avancés"
+
+msgid "Advanced dashboards"
+msgstr "Tableaux de bord avancés"
+
+msgid "Area"
+msgstr "Aire"
+
+msgid "Area (multi series)"
+msgstr "Aire (multi-séries)"
+
+msgid "Auto refresh"
+msgstr "Rafraîchissement automatique"
+
+msgid "Back to the dashboard"
+msgstr "Retour au tableau de bord"
+
+msgid "Background color"
+msgstr "Couleur de fond"
+
+msgid "Bars"
+msgstr "Barres"
+
+msgid "Bars (multi series)"
+msgstr "Barres (multi-séries)"
+
+msgid "Big number"
+msgstr "Grand nombre"
+
+msgid "COUNT (distinct)"
+msgstr "COUNT (distinct)"
+
+msgid "Chart options"
+msgstr "Options du graphique"
+
+msgid "Color palette"
+msgstr "Palette de couleurs"
+
+msgid "Created tickets per day (last 30 days)"
+msgstr "Tickets créés par jour (30 derniers jours)"
+
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+msgid "Data mapping"
+msgstr "Correspondance des données"
+
+msgid "Day"
+msgstr "Jour"
+
+msgid "Demo dashboard created at the plugin installation"
+msgstr "Tableau de bord de démonstration créé à l'installation du plugin"
+
+msgid "Demo source built with the visual editor"
+msgstr "Source de démonstration créée avec l'éditeur visuel"
+
+msgid "Demo source with a date grouping (time series)"
+msgstr "Source de démonstration avec regroupement par date (série temporelle)"
+
+msgid "Donut"
+msgstr "Anneau"
+
+msgid "Edit this card"
+msgstr "Modifier cette carte"
+
+msgid "Empty mapping = automatic: first text column as label, all numeric columns as values."
+msgstr "Correspondance vide = automatique : première colonne texte comme étiquette, toutes les colonnes numériques comme valeurs."
+
+msgid "Example — Advanced Dashboards"
+msgstr "Exemple — Tableaux de bord avancés"
+
+msgid "Filters"
+msgstr "Filtres"
+
+msgid "Fixed value"
+msgstr "Valeur fixe"
+
+msgid "Generated SQL"
+msgstr "SQL généré"
+
+msgid "Gradient"
+msgstr "Dégradé"
+
+msgid "Half donut"
+msgstr "Demi-anneau"
+
+msgid "Height (grid rows)"
+msgstr "Hauteur (lignes de la grille)"
+
+msgid "Horizontal bars"
+msgstr "Barres horizontales"
+
+msgid "Horizontal bars (multi series)"
+msgstr "Barres horizontales (multi-séries)"
+
+msgid "Icon (big number)"
+msgstr "Icône (grand nombre)"
+
+msgid "Invalid positions."
+msgstr "Positions invalides."
+
+msgid "Label column"
+msgstr "Colonne d'étiquette"
+
+msgid "Legend"
+msgstr "Légende"
+
+msgid "Line"
+msgstr "Courbe"
+
+msgid "Line (multi series)"
+msgstr "Courbe (multi-séries)"
+
+msgid "Line width"
+msgstr "Épaisseur de ligne"
+
+msgid "Markdown"
+msgstr "Markdown"
+
+msgid "Markdown content"
+msgstr "Contenu Markdown"
+
+msgid "Max displayed values"
+msgstr "Valeurs affichées maximum"
+
+msgid "Max rows"
+msgstr "Lignes maximum"
+
+msgid "Month"
+msgstr "Mois"
+
+msgid "Multiple numbers"
+msgstr "Nombres multiples"
+
+msgid "No aggregation (raw column)"
+msgstr "Sans agrégation (colonne brute)"
+
+msgid "No card yet on this dashboard."
+msgstr "Aucune carte sur ce tableau de bord pour le moment."
+
+msgid "No card yet."
+msgstr "Aucune carte pour le moment."
+
+msgid "No refresh"
+msgstr "Aucun rafraîchissement"
+
+msgid "None (markdown widget)"
+msgstr "Aucune (widget markdown)"
+
+msgid "None (raw value)"
+msgstr "Aucune (valeur brute)"
+
+msgid "Now"
+msgstr "Maintenant"
+
+msgid "One year ago"
+msgstr "Il y a un an"
+
+msgid "Only \"SELECT\" queries (or \"WITH ... SELECT\") are allowed."
+msgstr "Seules les requêtes « SELECT » (ou « WITH ... SELECT ») sont autorisées."
+
+msgid "Only one statement can be executed: remove the \";\" characters."
+msgstr "Une seule instruction peut être exécutée : retirez les caractères « ; »."
+
+msgid "Order"
+msgstr "Tri"
+
+msgid "Pie"
+msgstr "Secteurs"
+
+msgid "Points"
+msgstr "Points"
+
+msgid "Preview the card"
+msgstr "Prévisualiser la carte"
+
+msgid "Preview the results"
+msgstr "Prévisualiser les résultats"
+
+msgid "SQL query"
+msgstr "Requête SQL"
+
+msgid "Select a working data source to choose the columns (or save the card and edit it again)."
+msgstr "Sélectionnez une source de données fonctionnelle pour choisir les colonnes (ou enregistrez la carte puis modifiez-la à nouveau)."
+
+msgid "Selected columns"
+msgstr "Colonnes sélectionnées"
+
+msgid "Series column (pivot)"
+msgstr "Colonne de série (pivot)"
+
+msgid "Stacked bars"
+msgstr "Barres empilées"
+
+msgid "Stacked horizontal bars"
+msgstr "Barres horizontales empilées"
+
+msgid "Table"
+msgstr "Tableau"
+
+msgid "Table (raw data)"
+msgstr "Tableau (données brutes)"
+
+msgid "The SQL comments (--, /* */) are not allowed in the queries."
+msgstr "Les commentaires SQL (--, /* */) ne sont pas autorisés dans les requêtes."
+
+msgid "The SQL query contains a forbidden pattern: %s"
+msgstr "La requête SQL contient un motif interdit : %s"
+
+msgid "The SQL query did not return any result set."
+msgstr "La requête SQL n'a retourné aucun jeu de résultats."
+
+msgid "The SQL query failed: "
+msgstr "La requête SQL a échoué : "
+
+msgid "The SQL query is empty."
+msgstr "La requête SQL est vide."
+
+msgid "The SQL query is refused: %s"
+msgstr "La requête SQL est refusée : %s"
+
+msgid "The card is invalid."
+msgstr "La carte est invalide."
+
+msgid "The column \"%1$s\" does not exist in the table \"%2$s\"."
+msgstr "La colonne « %1$s » n'existe pas dans la table « %2$s »."
+
+msgid "The column \"%s\" is not a date: it cannot be regrouped by period."
+msgstr "La colonne « %s » n'est pas une date : elle ne peut pas être regroupée par période."
+
+msgid "The dashboard of the card is invalid."
+msgstr "Le tableau de bord de la carte est invalide."
+
+msgid "The data source is unavailable."
+msgstr "La source de données est indisponible."
+
+msgid "The data source of this card is unavailable."
+msgstr "La source de données de cette carte est indisponible."
+
+msgid "The filter column \"%1$s\" does not exist in the table \"%2$s\"."
+msgstr "La colonne de filtre « %1$s » n'existe pas dans la table « %2$s »."
+
+msgid "The name of the dashboard is required."
+msgstr "Le nom du tableau de bord est obligatoire."
+
+msgid "The name of the source is required."
+msgstr "Le nom de la source est obligatoire."
+
+msgid "The order column \"%s\" must be one of the selected columns."
+msgstr "La colonne de tri « %s » doit faire partie des colonnes sélectionnées."
+
+msgid "The table \"%s\" does not exist in the database."
+msgstr "La table « %s » n'existe pas dans la base de données."
+
+msgid "The table of the visual query is not defined."
+msgstr "La table de la requête visuelle n'est pas définie."
+
+msgid "The visual query is empty."
+msgstr "La requête visuelle est vide."
+
+msgid "The visual query is invalid."
+msgstr "La requête visuelle est invalide."
+
+msgid "The visual query is invalid: %s"
+msgstr "La requête visuelle est invalide : %s"
+
+msgid "The visual query must select at least one column."
+msgstr "La requête visuelle doit sélectionner au moins une colonne."
+
+msgid "Tickets by status"
+msgstr "Tickets par statut"
+
+msgid "Today"
+msgstr "Aujourd'hui"
+
+msgid "URL column (click)"
+msgstr "Colonne d'URL (clic)"
+
+msgid "Unknown widget type."
+msgstr "Type de widget inconnu."
+
+msgid "Value columns"
+msgstr "Colonnes de valeur"
+
+msgid "Values on the graph"
+msgstr "Valeurs sur le graphique"
+
+msgid "Visual editor"
+msgstr "Éditeur visuel"
+
+msgid "Visual query editor"
+msgstr "Éditeur de requête visuelle"
+
+msgid "Visualize"
+msgstr "Visualiser"
+
+msgid "Visualize the dashboard"
+msgstr "Visualiser le tableau de bord"
+
+msgid "Week"
+msgstr "Semaine"
+
+msgid "Widget"
+msgstr "Widget"
+
+msgid "Widget type"
+msgstr "Type de widget"
+
+msgid "Width (grid columns)"
+msgstr "Largeur (colonnes de la grille)"
+
+msgid "Year"
+msgstr "Année"
+
+msgid "Yesterday"
+msgstr "Hier"
+
+msgid "between (two values)"
+msgstr "entre (deux valeurs)"
+
+msgid "comma separated values"
+msgstr "valeurs séparées par des virgules"
+
+msgid "invalid query"
+msgstr "requête invalide"
+
+msgid "is empty (NULL)"
+msgstr "est vide (NULL)"
+
+msgid "is not empty (NOT NULL)"
+msgstr "n'est pas vide (NOT NULL)"
+
+msgid "Advanced dashboard"
+msgid_plural "Advanced dashboards"
+msgstr[0] "Tableau de bord avancé"
+msgstr[1] "Tableaux de bord avancés"
+
+msgid "Advanced dashboard data source"
+msgid_plural "Advanced dashboard data sources"
+msgstr[0] "Source de données de tableau de bord avancé"
+msgstr[1] "Sources de données de tableaux de bord avancés"
+
+msgid "Card"
+msgid_plural "Cards"
+msgstr[0] "Carte"
+msgstr[1] "Cartes"
+
+msgid "Unknown action."
+msgstr "Action inconnue."
+
+msgid "GLPI objects"
+msgstr "Objets GLPI"
+
+msgid "Other tables"
+msgstr "Autres tables"
+
+msgid "Changing the table removes the selected columns, filters and orders. Continue?"
+msgstr "Changer de table supprime les colonnes, filtres et tris sélectionnés. Continuer ?"
+
+msgid "Loading the columns…"
+msgstr "Chargement des colonnes…"
+
+msgid "The columns of the table cannot be loaded: %s"
+msgstr "Impossible de charger les colonnes de la table : %s"
+
+msgid "Choose a column"
+msgstr "Choisir une colonne"
+
+msgid "Choose a table first"
+msgstr "Choisissez d'abord une table"
+
+msgid "Select columns first"
+msgstr "Sélectionnez d'abord des colonnes"
+
+msgid "Network error"
+msgstr "Erreur réseau"
+
+msgid "Value"
+msgstr "Valeur"
+
+msgid "value1, value2, …"
+msgstr "valeur1, valeur2, …"
+
+msgid "%text%"
+msgstr "%texte%"
+
+msgid "From"
+msgstr "De"
+
+msgid "To"
+msgstr "À"
+
+msgid "YYYY-MM-DD"
+msgstr "AAAA-MM-JJ"
+
+msgid "Data"
+msgstr "Données"
+
+msgid "The GLPI table to query."
+msgstr "La table GLPI à interroger."
+
+msgid "Database table"
+msgstr "Table de la base"
+
+msgid "Choose a table"
+msgstr "Choisir une table"
+
+msgid "Columns"
+msgstr "Colonnes"
+
+msgid "Columns without aggregation are the labels (the rows are grouped by them); aggregated columns (COUNT, SUM…) are the values."
+msgstr "Les colonnes sans agrégation sont les étiquettes (les lignes sont regroupées par elles) ; les colonnes agrégées (COUNT, SUM…) sont les valeurs."
+
+msgid "Column"
+msgstr "Colonne"
+
+msgid "Aggregation"
+msgstr "Agrégation"
+
+msgid "Group by period"
+msgstr "Regroupement par période"
+
+msgid "Name in the result"
+msgstr "Nom dans le résultat"
+
+msgid "No column yet: add at least one column."
+msgstr "Aucune colonne : ajoutez au moins une colonne."
+
+msgid "All the filters must match (AND)."
+msgstr "Tous les filtres doivent être vérifiés (ET)."
+
+msgid "Operator"
+msgstr "Opérateur"
+
+msgid "No filter: every row of the table is used."
+msgstr "Aucun filtre : toutes les lignes de la table sont utilisées."
+
+msgid "Sort on the columns of the result."
+msgstr "Tri sur les colonnes du résultat."
+
+msgid "Column of the result"
+msgstr "Colonne du résultat"
+
+msgid "Direction"
+msgstr "Sens"
+
+msgid "No order: the database order is used."
+msgstr "Aucun tri : l'ordre de la base de données est utilisé."
+
+msgid "Relative date"
+msgstr "Date relative"
+
+msgid "and"
+msgstr "et"
+
+msgid "Second value"
+msgstr "Seconde valeur"
+
+msgid "A raw SQL query, or a query built with the visual editor."
+msgstr "Une requête SQL brute, ou une requête construite avec l'éditeur visuel."
+
+msgid "The script of the plugin is not loaded: the visual editor and the previews cannot work. Check in the browser console that %s is reachable."
+msgstr "Le script du plugin n'est pas chargé : l'éditeur visuel et les aperçus ne peuvent pas fonctionner. Vérifiez dans la console du navigateur que %s est accessible."

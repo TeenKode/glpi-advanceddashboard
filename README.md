@@ -1,0 +1,95 @@
+# Advanced Dashboards
+
+Plugin GLPI 12 — tableaux de bord très personnalisables avec des sources de données
+**requêtes SQL** ou **éditeur de requête visuel**, et des graphiques (courbes, aires,
+multi-séries, barres, secteurs, nombres…) construits avec le moteur de graphiques
+du cœur de GLPI.
+
+Advanced Dashboards ne livre **aucune librairie externe** : il réutilise les
+composants déjà présents dans GLPI (ECharts pour les graphiques, GridStack pour la
+grille), ce qui garantit la cohérence visuelle et des mises à jour de sécurité
+suivant celles du cœur.
+
+## Fonctionnalités
+
+- **Sources de données** (`Configuration > Sources de données de tableaux de bord avancés`) :
+  - *Requête SQL* : n'importe quelle requête `SELECT` (ou `WITH … SELECT`), exécutée
+    en lecture seule avec un garde-fou (une seule instruction, pas de commentaires,
+    motifs interdits, délai d'exécution, nombre de lignes limité) ;
+  - *Éditeur visuel* : choisissez une table GLPI, des colonnes (avec agrégations
+    `COUNT/SUM/AVG/MIN/MAX`, `COUNT DISTINCT`), des filtres (y compris des valeurs
+    prédéfinies dynamiques : aujourd'hui, il y a 7 jours…), un regroupement par
+    période (jour, semaine, mois, année) et un tri — le SQL généré est affiché,
+    avec aperçu des résultats ;
+  - aperçu des données avant enregistrement, exécution protégée par un
+    `max_statement_time` MariaDB.
+- **Tableaux de bord** (`Outils > Tableaux de bord avancés`) :
+  - grille **redimensionnable et réorganisable** (GridStack du cœur, sauvegarde
+    automatique des positions) de 12 colonnes et de lignes de 80 px ; sur les
+    écrans étroits les cartes sont empilées sur une colonne ;
+  - visualisation plein écran des tableaux de bord ;
+  - rafraîchissement automatique optionnel de chaque carte.
+- **Cartes** (widgets) : courbe, aire, courbe/aire multi-séries, barres (horizontales,
+  empilées, multi-séries), secteurs, anneau, demi-anneau, grand nombre, nombres
+  multiples, tableau, Markdown. Correspondance des colonnes automatique ou manuelle
+  (étiquette, valeurs, colonne de série pour les multi-séries, colonne d'URL
+  cliquable), palette de couleurs, légende, valeurs affichées, points, dégradé…
+  Aperçu en direct dans le formulaire de la carte.
+- **Intégration aux tableaux de bord natifs** : chaque source active est
+  proposée dans le sélecteur de cartes des tableaux de bord de GLPI (groupe
+  « Advanced dashboards »), en version simple (nombres, secteurs, barres,
+  courbe…) et multi-séries.
+- **Permissions** : droit dédié « Advanced Dashboards » (Lecture / Mise à jour),
+  réglable dans l'onglet du même nom des profils (`Administration > Profils`).
+
+## Prérequis
+
+- GLPI **12.0** ou supérieur ;
+- plugin activé dans l'administration des plugins ;
+- le droit « Advanced Dashboards » sur le profil concerné (accordé automatiquement
+  au profil Super-Admin à l'installation).
+
+## Installation
+
+1. Téléchargez `glpi-advanceddashboard-<version>.tar.gz` depuis les
+   [releases](https://github.com/loonaire/glpi-advanceddashboard/releases) et
+   extrayez-le dans le répertoire `plugins/` de GLPI (cela crée
+   `plugins/advanceddashboard`) ;
+2. Admin > Général > Plugins : installer puis activer « Advanced Dashboards » ;
+3. Deux objets de démonstration sont créés à l'installation : une source
+   « Tickets par statut » (éditeur visuel), une source temporelle et un tableau
+   de bord d'exemple avec trois cartes. Supprimez-les une fois pris en main.
+
+## Utilisation rapide
+
+1. `Configuration > Sources de données de tableaux de bord avancés > Ajouter` — SQL
+   ou éditeur visuel, puis « Prévisualiser les résultats » ;
+2. `Outils > Tableaux de bord avancés > Ajouter un tableau de bord` — nom et
+   commentaire uniquement ;
+3. ouvrez le tableau de bord (bouton « Visualiser ») et ajoutez des cartes :
+   choisissez le type de widget, la source de données, éventuellement la
+   correspondance des colonnes, la taille dans la grille — puis glissez-déposez
+   les cartes pour les réorganiser (les positions sont enregistrées).
+
+## Détails techniques
+
+- Espace de nommage `GlpiPlugin\Advanceddashboard\*` (objets `Dashboard`, `Source`,
+  `Card`) ; tables `glpi_plugin_advanceddashboard_{dashboards,sources,cards}` ;
+- les fichiers JS/CSS (`public/js/advdash.js`, `public/css/advdash.css`) sont
+  servis par `front/asset.php`, sur les pages du plugin uniquement : cela
+  fonctionne même si le serveur web répond lui-même aux fichiers `.js`/`.css`
+  (ce qui empêche le routeur de GLPI de servir le dossier `public/` des
+  plugins) ;
+- le formulaire d'une source utilise le gabarit Twig
+  `templates/source.form.html.twig` (formulaire standard de GLPI) ;
+- point d'entrée AJAX dédié : `front/ajax.php` (actions `preview_source`,
+  `preview_card`, `get_card`, `source_columns`, `table_columns`, `save_grid`) ;
+  les endpoints exigent une session GLPI valide et le droit du plugin ;
+- le SQL de l'éditeur visuel est construit par `QueryBuilder` (identifiants
+  échappés, whitelist d'opérateurs) ; les requêtes SQL brutes passent par
+  `QueryRunner` (contrôles + limite d'exécution) ;
+- traductions : `locales/` (`fr_FR`, `en_GB`, `en_US`).
+
+## Licence
+
+GNU GPL v2 ou ultérieure (GPLv2+). Voir [`LICENSE`](LICENSE).

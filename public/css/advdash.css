@@ -1,0 +1,343 @@
+/**
+ * -------------------------------------------------------------------------
+ * Advanced Dashboards plugin for GLPI
+ * -------------------------------------------------------------------------
+ *
+ * LICENSE
+ *
+ * This file is part of Advanced Dashboards.
+ *
+ * Advanced Dashboards is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * Advanced Dashboards is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Advanced Dashboards. If not, see <http://www.gnu.org/licenses/>.
+ * -------------------------------------------------------------------------
+ * @license   GPLv2+ https://www.gnu.org/licenses/gpl-2.0.html
+ * @link      https://github.com/loonaire/glpi-advanceddashboard
+ * -------------------------------------------------------------------------
+ */
+
+/**
+ * Advanced Dashboards plugin for GLPI - styles.
+ */
+
+.advdash-hidden {
+    display: none !important;
+}
+
+/* -- Source form ------------------------------------------------ */
+
+#advdash-sql-editor,
+.advdash-sql-editor {
+    font-size: 13px;
+    min-height: 120px;
+}
+
+#advdash-sql-editor {
+    min-height: 240px;
+}
+
+/* -- Visual query editor ----------------------------------------- */
+
+.advdash-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.advdash-block {
+    border: 1px solid var(--tblr-border-color, #e6e7e9);
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: var(--tblr-bg-surface, #fff);
+}
+
+.advdash-block-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin-bottom: 8px;
+}
+
+.advdash-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: bold;
+    color: #fff;
+    background: var(--tblr-primary, #206bc4);
+    align-self: center;
+}
+
+.advdash-block-help {
+    font-size: 12px;
+    color: var(--tblr-secondary, #667382);
+}
+
+.advdash-builder-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Header and rows share the same grid, so the columns line up. */
+.advdash-grid-head,
+.advdash-row {
+    display: grid;
+    gap: 6px;
+    align-items: center;
+}
+
+.advdash-grid-head {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--tblr-secondary, #667382);
+    margin-bottom: 2px;
+}
+
+.advdash-cols-columns {
+    grid-template-columns: minmax(180px, 2.2fr) minmax(150px, 1.5fr) minmax(140px, 1.3fr) minmax(110px, 1.2fr) 34px;
+}
+
+.advdash-cols-filters {
+    grid-template-columns: minmax(180px, 2fr) minmax(150px, 1.4fr) minmax(220px, 2.6fr) 34px;
+}
+
+.advdash-cols-order {
+    grid-template-columns: minmax(180px, 2fr) minmax(130px, 1fr) 34px;
+    max-width: 640px;
+}
+
+.advdash-valuecell {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+.advdash-valuecell > * {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.advdash-valuecell > .advdash-and {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--tblr-secondary, #667382);
+}
+
+.advdash-alias {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background: var(--tblr-bg-surface-secondary, #f6f8fb);
+}
+
+.advdash-empty {
+    font-size: 13px;
+    color: var(--tblr-secondary, #667382);
+    font-style: italic;
+    padding: 4px 0;
+}
+
+.advdash-generated-sql {
+    min-height: 2.5em;
+    max-height: 200px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 12px;
+    padding: 8px;
+    border-radius: 4px;
+    background: var(--tblr-bg-surface-secondary, #f6f8fb);
+}
+
+.advdash-generated-sql:empty::before {
+    content: "—";
+    color: var(--tblr-secondary, #667382);
+}
+
+@media (max-width: 991px) {
+    .advdash-grid-head {
+        display: none;
+    }
+
+    .advdash-cols-columns,
+    .advdash-cols-filters,
+    .advdash-cols-order {
+        grid-template-columns: 1fr;
+        max-width: none;
+    }
+
+    .advdash-row {
+        padding-bottom: 8px;
+        border-bottom: 1px dashed var(--tblr-border-color, #e6e7e9);
+    }
+
+    .advdash-row > .advdash-delrow {
+        justify-self: end;
+    }
+}
+
+/* The ".dashboard" wrapper scopes the core widget styles (dashboard.scss);
+   drop the room it reserves for the native dashboard toolbar. */
+.dashboard.advdash-dashboard {
+    padding-top: 0;
+}
+
+.advdash-preview-chart:not(:empty) {
+    min-height: 320px;
+}
+
+.advdash-preview-chart > .card {
+    height: 320px;
+}
+
+/* Card form: the preview container gets the real size of the card (set by
+   the JS from the width / height of the card), the widget fills it. */
+.advdash-preview-chart.advdash-sized {
+    min-height: 0;
+    max-width: 100%;
+}
+
+.advdash-preview-chart.advdash-sized > .card,
+.advdash-preview-chart.advdash-sized > .advdash-tablewrap,
+.advdash-preview-chart.advdash-sized > .advdash-error {
+    height: 100%;
+}
+
+#advdash-preview-result table {
+    font-size: 12px;
+}
+
+/* -- Card form -------------------------------------------------- */
+
+.advdash-map-field {
+    min-width: 170px;
+}
+
+/* -- Dashboard view (grid) --------------------------------------- */
+
+.advdash-grid {
+    min-height: 300px;
+    margin-bottom: 20px;
+}
+
+.advdash-grid .grid-stack-item-content {
+    overflow: hidden;
+    inset: 0;
+    border-radius: 6px;
+}
+
+.advdash-card {
+    position: relative;
+    height: 100%;
+}
+
+.advdash-card > .card {
+    height: 100%;
+    width: 100%;
+    border-radius: 6px;
+}
+
+/* Charts: the ECharts container takes the height left by the title. */
+.advdash-card > .g-chart {
+    display: flex;
+    flex-direction: column;
+}
+
+.advdash-card .chart {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    width: 100%;
+}
+
+.advdash-card .markdown-content {
+    flex: 1 1 auto;
+    overflow: auto;
+}
+
+.advdash-card-tool {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    z-index: 20;
+    /* Readable on light and dark cards alike. */
+    color: #fff;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 4px;
+    padding: 0 4px;
+    line-height: 1.6;
+    opacity: 0;
+    transition: opacity 0.15s ease-in-out;
+}
+
+.advdash-card:hover .advdash-card-tool {
+    opacity: 0.85;
+}
+
+.advdash-card-tool:hover {
+    opacity: 1;
+}
+
+/* -- Card fallbacks when the core dashboard stylesheet is absent -- */
+
+.advdash-tablewrap {
+    height: 100%;
+    overflow: auto;
+    background: var(--tblr-bg-surface, #fff);
+    border-radius: 6px;
+}
+
+/* ".dashboard .card" (core) forces display:block: match its specificity. */
+.dashboard .card.advdash-nodata,
+.advdash-nodata {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--tblr-bg-surface-secondary, #f6f8fb);
+    border-radius: 6px;
+}
+
+.advdash-nodata .advdash-nodata-msg {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    opacity: 0.7;
+}
+
+.advdash-error {
+    color: #b02a37;
+    background-color: #fdf2f2;
+    border-radius: 6px;
+    font-size: 13px;
+    padding: 8px;
+    height: 100%;
+}
+
+.advdash-error i {
+    font-size: 24px;
+    display: block;
+    margin-bottom: 4px;
+}

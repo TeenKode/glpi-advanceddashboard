@@ -1,0 +1,15 @@
+# Dependencies and tools
+/vendor/
+/node_modules/
+
+# Release archives built locally
+/*.tar.gz
+/*.tar.bz2
+/*.sha256
+
+# IDE and OS files
+/.idea/
+/.vscode/
+*.swp
+.DS_Store
+Thumbs.db

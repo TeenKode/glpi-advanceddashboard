@@ -1,0 +1,503 @@
+# Advanced Dashboards plugin for GLPI.
+# This file is distributed under the same license as the advanceddashboard package.
+#
+msgid ""
+msgstr "Project-Id-Version: advanceddashboard 1.0.0\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2026-11-13 12:00+0000\nPO-Revision-Date: 2026-11-13 12:00+0000\nLast-Translator: \nLanguage-Team: \nLanguage: PROJECT-LOCALE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "%1$d of %2$d rows"
+msgstr ""
+
+msgid "%1$s (multi series)"
+msgstr ""
+
+msgid "30 days ago"
+msgstr ""
+
+msgid "7 days ago"
+msgstr ""
+
+msgid "A data source is required for this widget type."
+msgstr ""
+
+msgid "Add a card"
+msgstr ""
+
+msgid "Add a column"
+msgstr ""
+
+msgid "Add a dashboard"
+msgstr ""
+
+msgid "Add a data source"
+msgstr ""
+
+msgid "Add a filter"
+msgstr ""
+
+msgid "Add an order"
+msgstr ""
+
+msgid "Advanced Dashboards"
+msgstr ""
+
+msgid "Advanced dashboards"
+msgstr ""
+
+msgid "Area"
+msgstr ""
+
+msgid "Area (multi series)"
+msgstr ""
+
+msgid "Auto refresh"
+msgstr ""
+
+msgid "Back to the dashboard"
+msgstr ""
+
+msgid "Background color"
+msgstr ""
+
+msgid "Bars"
+msgstr ""
+
+msgid "Bars (multi series)"
+msgstr ""
+
+msgid "Big number"
+msgstr ""
+
+msgid "COUNT (distinct)"
+msgstr ""
+
+msgid "Chart options"
+msgstr ""
+
+msgid "Color palette"
+msgstr ""
+
+msgid "Created tickets per day (last 30 days)"
+msgstr ""
+
+msgid "Dashboard"
+msgstr ""
+
+msgid "Data mapping"
+msgstr ""
+
+msgid "Day"
+msgstr ""
+
+msgid "Demo dashboard created at the plugin installation"
+msgstr ""
+
+msgid "Demo source built with the visual editor"
+msgstr ""
+
+msgid "Demo source with a date grouping (time series)"
+msgstr ""
+
+msgid "Donut"
+msgstr ""
+
+msgid "Edit this card"
+msgstr ""
+
+msgid "Empty mapping = automatic: first text column as label, all numeric columns as values."
+msgstr ""
+
+msgid "Example — Advanced Dashboards"
+msgstr ""
+
+msgid "Filters"
+msgstr ""
+
+msgid "Fixed value"
+msgstr ""
+
+msgid "Generated SQL"
+msgstr ""
+
+msgid "Gradient"
+msgstr ""
+
+msgid "Half donut"
+msgstr ""
+
+msgid "Height (grid rows)"
+msgstr ""
+
+msgid "Horizontal bars"
+msgstr ""
+
+msgid "Horizontal bars (multi series)"
+msgstr ""
+
+msgid "Icon (big number)"
+msgstr ""
+
+msgid "Invalid positions."
+msgstr ""
+
+msgid "Label column"
+msgstr ""
+
+msgid "Legend"
+msgstr ""
+
+msgid "Line"
+msgstr ""
+
+msgid "Line (multi series)"
+msgstr ""
+
+msgid "Line width"
+msgstr ""
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Markdown content"
+msgstr ""
+
+msgid "Max displayed values"
+msgstr ""
+
+msgid "Max rows"
+msgstr ""
+
+msgid "Month"
+msgstr ""
+
+msgid "Multiple numbers"
+msgstr ""
+
+msgid "No aggregation (raw column)"
+msgstr ""
+
+msgid "No card yet on this dashboard."
+msgstr ""
+
+msgid "No card yet."
+msgstr ""
+
+msgid "No refresh"
+msgstr ""
+
+msgid "None (markdown widget)"
+msgstr ""
+
+msgid "None (raw value)"
+msgstr ""
+
+msgid "Now"
+msgstr ""
+
+msgid "One year ago"
+msgstr ""
+
+msgid "Only \"SELECT\" queries (or \"WITH ... SELECT\") are allowed."
+msgstr ""
+
+msgid "Only one statement can be executed: remove the \";\" characters."
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
+msgid "Pie"
+msgstr ""
+
+msgid "Points"
+msgstr ""
+
+msgid "Preview the card"
+msgstr ""
+
+msgid "Preview the results"
+msgstr ""
+
+msgid "SQL query"
+msgstr ""
+
+msgid "Select a working data source to choose the columns (or save the card and edit it again)."
+msgstr ""
+
+msgid "Selected columns"
+msgstr ""
+
+msgid "Series column (pivot)"
+msgstr ""
+
+msgid "Stacked bars"
+msgstr ""
+
+msgid "Stacked horizontal bars"
+msgstr ""
+
+msgid "Table"
+msgstr ""
+
+msgid "Table (raw data)"
+msgstr ""
+
+msgid "The SQL comments (--, /* */) are not allowed in the queries."
+msgstr ""
+
+msgid "The SQL query contains a forbidden pattern: %s"
+msgstr ""
+
+msgid "The SQL query did not return any result set."
+msgstr ""
+
+msgid "The SQL query failed: "
+msgstr ""
+
+msgid "The SQL query is empty."
+msgstr ""
+
+msgid "The SQL query is refused: %s"
+msgstr ""
+
+msgid "The card is invalid."
+msgstr ""
+
+msgid "The column \"%1$s\" does not exist in the table \"%2$s\"."
+msgstr ""
+
+msgid "The column \"%s\" is not a date: it cannot be regrouped by period."
+msgstr ""
+
+msgid "The dashboard of the card is invalid."
+msgstr ""
+
+msgid "The data source is unavailable."
+msgstr ""
+
+msgid "The data source of this card is unavailable."
+msgstr ""
+
+msgid "The filter column \"%1$s\" does not exist in the table \"%2$s\"."
+msgstr ""
+
+msgid "The name of the dashboard is required."
+msgstr ""
+
+msgid "The name of the source is required."
+msgstr ""
+
+msgid "The order column \"%s\" must be one of the selected columns."
+msgstr ""
+
+msgid "The table \"%s\" does not exist in the database."
+msgstr ""
+
+msgid "The table of the visual query is not defined."
+msgstr ""
+
+msgid "The visual query is empty."
+msgstr ""
+
+msgid "The visual query is invalid."
+msgstr ""
+
+msgid "The visual query is invalid: %s"
+msgstr ""
+
+msgid "The visual query must select at least one column."
+msgstr ""
+
+msgid "Tickets by status"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "URL column (click)"
+msgstr ""
+
+msgid "Unknown widget type."
+msgstr ""
+
+msgid "Value columns"
+msgstr ""
+
+msgid "Values on the graph"
+msgstr ""
+
+msgid "Visual editor"
+msgstr ""
+
+msgid "Visual query editor"
+msgstr ""
+
+msgid "Visualize"
+msgstr ""
+
+msgid "Visualize the dashboard"
+msgstr ""
+
+msgid "Week"
+msgstr ""
+
+msgid "Widget"
+msgstr ""
+
+msgid "Widget type"
+msgstr ""
+
+msgid "Width (grid columns)"
+msgstr ""
+
+msgid "Year"
+msgstr ""
+
+msgid "Yesterday"
+msgstr ""
+
+msgid "between (two values)"
+msgstr ""
+
+msgid "comma separated values"
+msgstr ""
+
+msgid "invalid query"
+msgstr ""
+
+msgid "is empty (NULL)"
+msgstr ""
+
+msgid "is not empty (NOT NULL)"
+msgstr ""
+
+msgid "Advanced dashboard"
+msgid_plural "Advanced dashboards"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Advanced dashboard data source"
+msgid_plural "Advanced dashboard data sources"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Card"
+msgid_plural "Cards"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Unknown action."
+msgstr ""
+
+msgid "GLPI objects"
+msgstr ""
+
+msgid "Other tables"
+msgstr ""
+
+msgid "Changing the table removes the selected columns, filters and orders. Continue?"
+msgstr ""
+
+msgid "Loading the columns…"
+msgstr ""
+
+msgid "The columns of the table cannot be loaded: %s"
+msgstr ""
+
+msgid "Choose a column"
+msgstr ""
+
+msgid "Choose a table first"
+msgstr ""
+
+msgid "Select columns first"
+msgstr ""
+
+msgid "Network error"
+msgstr ""
+
+msgid "Value"
+msgstr ""
+
+msgid "value1, value2, …"
+msgstr ""
+
+msgid "%text%"
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "To"
+msgstr ""
+
+msgid "YYYY-MM-DD"
+msgstr ""
+
+msgid "Data"
+msgstr ""
+
+msgid "The GLPI table to query."
+msgstr ""
+
+msgid "Database table"
+msgstr ""
+
+msgid "Choose a table"
+msgstr ""
+
+msgid "Columns"
+msgstr ""
+
+msgid "Columns without aggregation are the labels (the rows are grouped by them); aggregated columns (COUNT, SUM…) are the values."
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Aggregation"
+msgstr ""
+
+msgid "Group by period"
+msgstr ""
+
+msgid "Name in the result"
+msgstr ""
+
+msgid "No column yet: add at least one column."
+msgstr ""
+
+msgid "All the filters must match (AND)."
+msgstr ""
+
+msgid "Operator"
+msgstr ""
+
+msgid "No filter: every row of the table is used."
+msgstr ""
+
+msgid "Sort on the columns of the result."
+msgstr ""
+
+msgid "Column of the result"
+msgstr ""
+
+msgid "Direction"
+msgstr ""
+
+msgid "No order: the database order is used."
+msgstr ""
+
+msgid "Relative date"
+msgstr ""
+
+msgid "and"
+msgstr ""
+
+msgid "Second value"
+msgstr ""
+
+msgid "A raw SQL query, or a query built with the visual editor."
+msgstr ""
+
+msgid "The script of the plugin is not loaded: the visual editor and the previews cannot work. Check in the browser console that %s is reachable."
+msgstr ""

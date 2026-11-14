@@ -1,0 +1,10 @@
+# Line endings: LF in the repository and in the release archives
+* text=auto eol=lf
+*.mo  binary
+*.png binary
+*.jpg binary
+
+# Files excluded from the release archives (`git archive`)
+/.github         export-ignore
+/.gitattributes  export-ignore
+/.gitignore      export-ignore

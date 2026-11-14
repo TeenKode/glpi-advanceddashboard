@@ -1,0 +1,49 @@
+<root>
+      <name>Advanced Dashboards</name>
+      <key>advanceddashboard</key>
+      <state>stable</state>
+      <description>
+         <short>
+            <en>Very advanced dashboards built from SQL queries or a visual query editor</en>
+            <fr>Tableaux de bord très avancés construits à partir de requêtes SQL ou d'un éditeur visuel de requêtes</fr>
+         </short>
+         <long>
+            <en>Build very advanced dashboards directly in GLPI. Data sources can be raw SQL SELECT queries or queries built with the visual editor (table, columns, aggregations COUNT/SUM/AVG/MIN/MAX, date grouping, filters, order and limit, all validated against the database schema). The cards render line/area curves, bars, stacked bars, pies, donuts, big numbers and tables, with the ECharts and gridstack engines bundled in the GLPI core, in an editable drag &amp; drop grid layout. The data sources can also be used as provider cards in the native GLPI dashboards.</en>
+            <fr>Créez des tableaux de bord très avancés directement dans GLPI. Les sources de données sont des requêtes SQL SELECT brutes ou construites avec l'éditeur visuel (table, colonnes, agrégations COUNT/SUM/AVG/MIN/MAX, regroupement par date, filtres, tri et limite, le tout validé sur le schéma de la base). Les cartes affichent courbes, aires, barres, barres empilées, camemberts, anneaux, nombres et tableaux avec les moteurs ECharts et gridstack fournis dans le cœur de GLPI, dans une grille réorganisable par glisser-déposer. Les sources de données sont aussi exposées comme cartes dans les tableaux de bord natifs de GLPI.</fr>
+         </long>
+      </description>
+      <homepage>https://github.com/loonaire/glpi-advanceddashboard</homepage>
+      <download>https://github.com/loonaire/glpi-advanceddashboard/releases</download>
+      <issues>https://github.com/loonaire/glpi-advanceddashboard/issues</issues>
+      <readme>https://raw.githubusercontent.com/loonaire/glpi-advanceddashboard/refs/heads/main/README.md</readme>
+      <authors>
+         <author>Loonaire</author>
+      </authors>
+      <versions>
+         <version>
+            <num>1.0.0</num>
+            <compatibility>~12.0.0</compatibility>
+            <download_url>https://github.com/loonaire/glpi-advanceddashboard/releases/download/1.0.0/glpi-advanceddashboard-1.0.0.tar.gz</download_url>
+         </version>
+      </versions>
+      <langs>
+         <lang>en_GB</lang>
+         <lang>en_US</lang>
+         <lang>fr_FR</lang>
+      </langs>
+      <license>GPL v2+</license>
+      <tags>
+         <en>
+            <tag>dashboard</tag>
+            <tag>charts</tag>
+            <tag>sql</tag>
+            <tag>reporting</tag>
+         </en>
+         <fr>
+            <tag>tableau de bord</tag>
+            <tag>graphiques</tag>
+            <tag>sql</tag>
+            <tag>reporting</tag>
+         </fr>
+      </tags>
+</root>
