@@ -94,7 +94,7 @@ class SourceProvider
         }
 
         $out = [
-            'label' => $label,
+            'label' => SafeDisplay::chartText($label),
             'data'  => $built['data'],
         ];
         if ($mode === 'flat') {

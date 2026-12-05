@@ -304,7 +304,7 @@ class Card extends CommonDBTM
             }
         }
 
-        return $opts;
+        return json_decode(static::encodeOptions($opts, ''), true, 16, JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -321,7 +321,7 @@ class Card extends CommonDBTM
         $clean    = $defaults;
 
         $ident = static function ($value): string {
-            return substr(preg_replace('/[^a-zA-Z0-9_]/', '', (string) $value), 0, 64);
+            return is_scalar($value) ? substr(preg_replace('/[^a-zA-Z0-9_]/', '', (string) $value), 0, 64) : '';
         };
 
         foreach (['label_col', 'series_col', 'url_col', 'icon'] as $key) {
@@ -336,10 +336,10 @@ class Card extends CommonDBTM
                 20
             );
         }
-        if (isset($opt['color']) && preg_match('/^#[0-9a-fA-F]{6}$/', (string) $opt['color'])) {
+        if (isset($opt['color']) && is_string($opt['color']) && preg_match('/^#[0-9a-fA-F]{6}$/', (string) $opt['color'])) {
             $clean['color'] = (string) $opt['color'];
         }
-        $clean['palette'] = isset($opt['palette']) && isset(Palette::getAllPalettes()[$opt['palette']])
+        $clean['palette'] = is_string($opt['palette'] ?? null) && isset(Palette::getAllPalettes()[$opt['palette']])
             ? (string) $opt['palette']
             : '';
         foreach (['use_gradient', 'legend', 'labels', 'show_points'] as $key) {
@@ -358,7 +358,7 @@ class Card extends CommonDBTM
                 ? (int) $opt['refresh']
                 : 0;
         }
-        if (isset($opt['content'])) {
+        if (isset($opt['content']) && is_string($opt['content'])) {
             $clean['content'] = substr(trim((string) $opt['content']), 0, 20000);
         }
 
@@ -520,7 +520,9 @@ class Card extends CommonDBTM
         if (isset($input['opt']) && is_array($input['opt'])) {
             $input['options'] = static::encodeOptions($input['opt'], $widgettype);
             unset($input['opt']);
-        } else if (!isset($input['options']) && isset($this->fields['options'])) {
+        } else if (isset($input['options'])) {
+            $input['options'] = json_encode(static::decodeOptions($input['options']), JSON_UNESCAPED_UNICODE);
+        } else if (isset($this->fields['options'])) {
             // Update without posted options: re-encode the stored ones to keep
             // them clean.
             $input['options'] = json_encode(
@@ -711,7 +713,7 @@ class Card extends CommonDBTM
             }
             $url = '';
             if (count($assoc_rows) === 1 && $url_col !== '') {
-                $url = (string) ($assoc_rows[0][$url_col] ?? '');
+                $url = SafeDisplay::localUrl((string) ($assoc_rows[0][$url_col] ?? ''));
             }
 
             return ['data' => null, 'number' => $number, 'url' => $url];
@@ -725,11 +727,11 @@ class Card extends CommonDBTM
                 $num = static::castNum($r[$vcol]);
                 $total += $num;
                 $entry = [
-                    'label'  => (string) ($r[$label_col] ?? ''),
+                    'label'  => SafeDisplay::chartText((string) ($r[$label_col] ?? '')),
                     'number' => $num,
                 ];
                 if ($url_col !== '') {
-                    $entry['url'] = (string) ($r[$url_col] ?? '');
+                    $entry['url'] = SafeDisplay::localUrl((string) ($r[$url_col] ?? ''));
                 }
                 $data[] = $entry;
             }
@@ -744,8 +746,8 @@ class Card extends CommonDBTM
             $series_map = [];
             $vcol = $value_cols[0];
             foreach ($assoc_rows as $r) {
-                $l = (string) ($r[$label_col] ?? '');
-                $s = (string) ($r[$series_col] ?? '');
+                $l = SafeDisplay::chartText((string) ($r[$label_col] ?? ''));
+                $s = SafeDisplay::chartText((string) ($r[$series_col] ?? ''));
                 if (!isset($label_order[$l])) {
                     $label_order[$l] = true;
                 }
@@ -775,7 +777,7 @@ class Card extends CommonDBTM
         $label_order = [];
         $agg = [];
         foreach ($assoc_rows as $r) {
-            $l = (string) ($r[$label_col] ?? '');
+            $l = SafeDisplay::chartText((string) ($r[$label_col] ?? ''));
             if (!isset($label_order[$l])) {
                 $label_order[$l] = true;
                 foreach ($value_cols as $vc) {
@@ -793,7 +795,7 @@ class Card extends CommonDBTM
             foreach ($labels as $l) {
                 $values[] = $agg[$vc][$l];
             }
-            $series[] = ['name' => (string) $vc, 'data' => $values];
+            $series[] = ['name' => SafeDisplay::chartText((string) $vc), 'data' => $values];
         }
 
         return ['data' => ['labels' => $labels, 'series' => $series], 'number' => null, 'url' => ''];
@@ -848,7 +850,7 @@ class Card extends CommonDBTM
         }
 
         $params = [
-            'label'        => $title,
+            'label'        => SafeDisplay::chartText($title),
             'rand'         => $rand,
             'cache_key'    => 'advdash-' . $rand,
             'color'        => (string) $opts['color'],

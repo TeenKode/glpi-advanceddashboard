@@ -4,6 +4,7 @@
 - Fail closed for non-global administrators, add explicit AJAX CSRF and source access checks.
 - Limit result size, enforce server timeout, audit query hashes, and deduplicate within a request.
 - Restrict visual editor metadata to approved reporting views and slow automatic refresh.
+- Refuse excessive reporting grants and validate chart URLs and stored options.
 
 # Changelog
 

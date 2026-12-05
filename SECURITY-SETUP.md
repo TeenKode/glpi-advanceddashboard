@@ -53,3 +53,5 @@ attempted writes and denied base-table reads; restricted and anonymous users;
 read-only profile cannot preview arbitrary SQL; CSRF; native dashboards;
 malicious labels and Markdown; performance and upgrade from 1.0.0. No automatic
 migration of old queries to reporting views is performed.
+
+The reporting connection validates SHOW GRANTS and refuses accounts with roles, database-wide or global SELECT, additional grants, grant/admin options, or access to base tables. Each configured name must correspond to an actual view and an individual SELECT grant. Chart labels neutralize HTML delimiters and links are limited to same-origin root-relative paths. Full browser-level XSS/CSRF testing remains a release requirement.

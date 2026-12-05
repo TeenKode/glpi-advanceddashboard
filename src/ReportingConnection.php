@@ -76,9 +76,56 @@ final class ReportingConnection
                     PDO::ATTR_PERSISTENT => false,
                     PDO::ATTR_TIMEOUT => 5,
                 ]);
+            self::validateGrants($pdo, $c);
             return self::$pdo = $pdo;
+        } catch (RuntimeException $e) {
+            if ($e instanceof \PDOException) {
+                throw new RuntimeException('Reporting database connection failed.');
+            }
+            throw $e;
         } catch (\Throwable) {
             throw new RuntimeException('Reporting database connection failed.');
+        }
+    }
+
+    /** Refuse accidentally privileged accounts, roles, and base-table grants. */
+    private static function validateGrants(PDO $pdo, array $config): void
+    {
+        $allowed = array_fill_keys($config['tables'], false);
+        $stmt = $pdo->query('SHOW GRANTS FOR CURRENT_USER');
+        try {
+            $grants = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        } finally {
+            $stmt->closeCursor();
+        }
+        foreach ($grants as $grant) {
+            if (preg_match('/\bWITH\s+(GRANT|ADMIN)\s+OPTION\b/i', $grant)) {
+                throw new RuntimeException('Reporting account has elevated privileges.');
+            }
+            if (preg_match('/^GRANT USAGE ON \*\.\* TO /i', $grant)) {
+                continue;
+            }
+            if (!preg_match('/^GRANT SELECT ON \x60([a-zA-Z0-9_]+)\x60\.\x60([a-zA-Z0-9_]+)\x60 TO /i', $grant, $m)
+                || $m[1] !== $config['database'] || !array_key_exists($m[2], $allowed)) {
+                throw new RuntimeException('Reporting account has privileges outside approved views.');
+            }
+            $allowed[$m[2]] = true;
+        }
+        foreach ($allowed as $table => $granted) {
+            if (!$granted) {
+                throw new RuntimeException('Reporting view grant missing.');
+            }
+            $stmt = $pdo->prepare(
+                'SELECT TABLE_TYPE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?'
+            );
+            try {
+                $stmt->execute([$table]);
+                if ($stmt->fetchColumn() !== 'VIEW') {
+                    throw new RuntimeException('Only approved reporting views are allowed.');
+                }
+            } finally {
+                $stmt->closeCursor();
+            }
         }
     }
 
