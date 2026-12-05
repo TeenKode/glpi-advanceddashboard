@@ -2,6 +2,7 @@
 declare(strict_types=1);
 class CommonDBTM {}
 require __DIR__.'/../src/DiskHistory.php';
+require __DIR__.'/../src/DiskPolicy.php';
 use GlpiPlugin\Advanceddashboard\DiskHistory as D;
 function check(bool $value): void { if (!$value) { throw new RuntimeException('disk test failed'); } }
 check(D::isSystemCandidate('c:\\'));
@@ -18,3 +19,13 @@ check(D::forecast($p,1700000000+16*86400)===null);
 $p[0]['total_mib']=2000;
 check(D::forecast($p,1700000000+8*86400)===null);
 echo "Disk tests passed\n";
+
+use GlpiPlugin\Advanceddashboard\DiskPolicy as P;
+$policy=P::defaults();
+check(!P::service(['mountpoint'=>'C:','total_mib'=>500]));
+check(P::service(['mountpoint'=>'LENOVO_PART','total_mib'=>12000]));
+check(P::service(['mountpoint'=>'D:','total_mib'=>180]));
+check(!P::service(['mountpoint'=>'D:','total_mib'=>102400]));
+check(P::level(['total_mib'=>10000,'free_mib'=>500],$policy)===95);
+check(P::excluded(['disk_id'=>4,'mountpoint'=>'D:','total_mib'=>10000],array_replace($policy,['excluded'=>[4]])));
+try { P::validate(['warning'=>95,'high'=>90]); check(false); } catch (InvalidArgumentException) {}

@@ -88,12 +88,12 @@ final class DiskHistory extends \CommonDBTM
                 AND h.inventory_at=c.last_inventory_update AND h.inventory_at >= NOW()-INTERVAL 7 DAY
             ORDER BY h.id LIMIT 500");
         if (!$result) { throw new \RuntimeException('Disk notification query failed'); }
+        $policy=DiskPolicy::load();
         while ($row = $DB->fetchAssoc($result)) {
             $id=(int)$row['id'];
-            $used=self::percent((int)$row['total_mib'],(int)$row['free_mib']);
-            $previous=self::percent((int)$row['previous_total'],(int)$row['previous_free']);
-            $level=self::level($used ?? 0);
-            if ($level > self::level($previous ?? 0) && !empty($CFG_GLPI['use_notifications'])) {
+            $level=DiskPolicy::excluded($row,$policy)?0:DiskPolicy::level($row,$policy);
+            $previous=(int)$row['previous_total']>0 ? DiskPolicy::level(['total_mib'=>$row['previous_total'],'free_mib'=>$row['previous_free']],$policy):0;
+            if ($level > $previous && !empty($CFG_GLPI['use_notifications'])) {
                 $item=new self();
                 $item->getFromResultSet($row);
                 // GLPI routes the event using the computer's actual entity. No
@@ -195,6 +195,34 @@ final class DiskHistory extends \CommonDBTM
         $rows = [];
         while ($row = $DB->fetchAssoc($result)) { $rows[] = $row; }
         return $rows;
+    }
+
+    /** Last observed sample per volume and day, only from currently selected volumes.
+     * Coverage changes with inventory availability. No forward fill or invented observations. */
+    public static function daily(array $diskIds,int $days): array
+    {
+        global $DB;
+        Access::requireRead();
+        $ids=array_values(array_unique(array_filter(array_map('intval',$diskIds),static fn($id)=>$id>0)));
+        if (!$ids || !$DB->tableExists(self::TABLE)) return [];
+        $days=in_array($days,[7,30,90,365],true)?$days:30;
+        $table=self::TABLE;
+        $daily=[];
+        foreach(array_chunk($ids,1000) as $batch){
+            $idlist=implode(',',$batch);
+            $result=$DB->doQuery("SELECT DATE(inventory_at) AS day,COUNT(*) AS volumes,SUM(total_mib) AS total_mib,SUM(free_mib) AS free_mib
+                FROM (SELECT inventory_at,total_mib,free_mib,ROW_NUMBER() OVER(PARTITION BY disk_id,DATE(inventory_at) ORDER BY inventory_at DESC) AS rn
+                FROM $table WHERE disk_id IN ($idlist) AND inventory_at>=CURRENT_DATE-INTERVAL $days DAY) daily
+                WHERE rn=1 GROUP BY DATE(inventory_at) ORDER BY day");
+            if(!$result) throw new \RuntimeException('Daily history unavailable');
+            while($r=$DB->fetchAssoc($result)){
+                $day=$r['day'];
+                $daily[$day]??=['inventory_at'=>$day,'total_mib'=>0,'free_mib'=>0,'volumes'=>0];
+                foreach(['total_mib','free_mib','volumes'] as $key) $daily[$day][$key]+=(int)$r[$key];
+            }
+        }
+        ksort($daily);
+        return array_values($daily);
     }
 
     public static function staleComputers(): array

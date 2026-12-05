@@ -1227,3 +1227,49 @@
         domWatcher.observe(document.body || document.documentElement, { childList: true, subtree: true });
     }
 })();
+
+/* Interactive history: fixed JSON data generated server-side, no HTML formatter. */
+(function(){
+    'use strict';
+    const instances=new Map();
+    let queued=false,refreshStarted=false,dirty=false;
+    const observer=window.ResizeObserver?new ResizeObserver(entries=>{
+        for(const e of entries){const c=instances.get(e.target);if(c&&e.target.clientWidth&&e.target.clientHeight)c.resize();}
+    }):null;
+    function scan(){
+        queued=false;
+        for(const [el,c] of instances) if(!el.isConnected){observer?.unobserve(el);if(!c.isDisposed())c.dispose();instances.delete(el);}
+        if(window.echarts){
+            document.querySelectorAll('[data-disk-chart]').forEach(el=>{
+                if(instances.has(el))return;
+                let cfg;
+                try{cfg=JSON.parse(el.dataset.diskChart);}catch(e){return;}
+                el.style.display='block';
+                if(!el.clientWidth||!el.clientHeight)return;
+                const chart=window.echarts.init(el);
+                const color=getComputedStyle(el).color;
+                const suffix=cfg.unit==='gib'?' ГиБ':'%';
+                const series=cfg.series.map(s=>({type:'line',name:s.name,data:s.data,showSymbol:s.data.length<100,smooth:false,connectNulls:false,areaStyle:cfg.series.length===1?{opacity:.07}:undefined}));
+                if(cfg.thresholds.length&&series.length) series[0].markLine={silent:true,symbol:'none',data:cfg.thresholds.map((y,i)=>({yAxis:y,lineStyle:{color:['#ca8a04','#e76f18','#c53030'][i]}}))};
+                if(cfg.prediction.length) series.push({type:'line',name:'Прогноз',data:cfg.prediction,lineStyle:{type:'dashed'},showSymbol:false});
+                chart.setOption({textStyle:{color},animation:false,legend:{show:series.length>1,type:'scroll',textStyle:{color}},grid:{top:series.length>1?45:20,bottom:55,left:15,right:25,containLabel:true},
+                    tooltip:{trigger:'axis',renderMode:'richText',valueFormatter:v=>v+suffix},xAxis:{type:'time',axisLabel:{hideOverlap:true,color}},yAxis:{type:'value',min:0,max:cfg.unit==='pct'?100:undefined,axisLabel:{formatter:'{value}'+suffix,color}},
+                    dataZoom:[{type:'inside'},{type:'slider',height:18,bottom:6}],series});
+                const fallback=el.nextElementSibling;
+                if(fallback?.classList.contains('advdash-history-fallback'))fallback.style.display='none';
+                instances.set(el,chart);observer?.observe(el);
+            });
+        }
+        if(!refreshStarted&&document.querySelector('[data-disk-refresh]')){
+            refreshStarted=true;
+            document.addEventListener('input',e=>{if(e.target.closest('form[method="post"]'))dirty=true;});
+            window.setInterval(()=>{if(!dirty&&!document.hidden&&!document.activeElement?.closest('form'))window.location.reload();},60000);
+        }
+    }
+    function schedule(){if(!queued){queued=true;requestAnimationFrame(scan);}}
+    function start(){
+        new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches?.('[data-disk-chart],[data-disk-refresh]')||n.querySelector?.('[data-disk-chart],[data-disk-refresh]')))))schedule();}).observe(document.body,{childList:true,subtree:true});
+        window.addEventListener('load',schedule);window.addEventListener('resize',schedule);schedule();
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();

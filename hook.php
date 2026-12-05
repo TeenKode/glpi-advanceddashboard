@@ -154,6 +154,7 @@ function plugin_advanceddashboard_uninstall()
         }
     }
 
+    Config::deleteConfigurationValues(\GlpiPlugin\Advanceddashboard\DiskPolicy::CONTEXT, ['disk_policy']);
     CronTask::unregister('advanceddashboard');
     ProfileRight::deleteProfileRights([Dashboard::$rightname]);
 
@@ -187,6 +188,8 @@ function plugin_advanceddashboard_dashboard_cards($parm = null)
         return $cards;
     }
 
+    $cards = array_merge($cards, \GlpiPlugin\Advanceddashboard\NativeDiskCards::catalog());
+
     // The hook is called several times per request by the core.
     static $own_cards = null;
     if ($own_cards === null) {
@@ -200,7 +203,7 @@ function plugin_advanceddashboard_dashboard_cards($parm = null)
         $provider = SourceProvider::class . '::provide';
 
         $iterator = $DB->request([
-            'SELECT' => ['id', 'name'],
+            'SELECT' => ['id', 'name', 'query'],
             'FROM'   => Source::getTable(),
             'WHERE'  => [
                 'is_active'  => 1,
@@ -212,7 +215,7 @@ function plugin_advanceddashboard_dashboard_cards($parm = null)
             $own_cards['advdash_source_' . $row['id']] = [
                 'label'      => $row['name'],
                 'group'      => $group,
-                'widgettype' => [
+                'widgettype' => SourceProvider::suggestedWidgets((string)$row['query'],false) ?? [
                     'bigNumber', 'multipleNumber', 'summaryNumbers',
                     'pie', 'donut', 'halfpie', 'halfdonut',
                     'bar', 'hbar', 'line', 'area',
@@ -227,7 +230,7 @@ function plugin_advanceddashboard_dashboard_cards($parm = null)
                     $row['name']
                 ),
                 'group'      => $group,
-                'widgettype' => [
+                'widgettype' => SourceProvider::suggestedWidgets((string)$row['query'],true) ?? [
                     'bars', 'hBars', 'stackedbars', 'stackedHBars',
                     'lines', 'areas',
                 ],
