@@ -776,6 +776,7 @@ class Card extends CommonDBTM
         // the x axis unambiguous.
         $label_order = [];
         $agg = [];
+        $links = [];
         foreach ($assoc_rows as $r) {
             $l = SafeDisplay::chartText((string) ($r[$label_col] ?? ''));
             if (!isset($label_order[$l])) {
@@ -783,6 +784,10 @@ class Card extends CommonDBTM
                 foreach ($value_cols as $vc) {
                     $agg[$vc][$l] = 0;
                 }
+            }
+            if ($url_col !== '') {
+                $link = SafeDisplay::localUrl((string)($r[$url_col] ?? ''));
+                $links[$l] = !array_key_exists($l,$links) ? $link : ($links[$l] === $link ? $link : '');
             }
             foreach ($value_cols as $vc) {
                 $agg[$vc][$l] += static::castNum($r[$vc]);
@@ -793,7 +798,8 @@ class Card extends CommonDBTM
         foreach ($value_cols as $vc) {
             $values = [];
             foreach ($labels as $l) {
-                $values[] = $agg[$vc][$l];
+                $value = $agg[$vc][$l];
+                $values[] = !empty($links[$l]) ? ['value'=>$value,'url'=>$links[$l]] : $value;
             }
             $series[] = ['name' => SafeDisplay::chartText((string) $vc), 'data' => $values];
         }

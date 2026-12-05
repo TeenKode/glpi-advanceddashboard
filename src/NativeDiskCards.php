@@ -39,7 +39,7 @@ final class NativeDiskCards
         $entry=static fn($label,$n,$link='')=>['label'=>SafeDisplay::chartText((string)$label),'number'=>$n,'url'=>$link];
         if (in_array($key,['printers','printed_total','tickets','ticket_days','states'],true)) {
             $query=match($key){
-                'printers','printed_total'=>"WITH readings AS (SELECT p.id,p.name,l.date,l.total_pages,LAG(l.total_pages) OVER(PARTITION BY p.id ORDER BY l.date,l.id) previous_pages FROM glpi_printers p JOIN glpi_printerlogs l ON l.items_id=p.id AND l.itemtype='Printer' WHERE p.is_deleted=0 AND p.is_template=0 AND l.date IS NOT NULL) SELECT CONCAT(name,' #',id) AS label,SUM(total_pages-previous_pages) AS n FROM readings WHERE date>=CURRENT_DATE-INTERVAL 29 DAY AND previous_pages IS NOT NULL AND total_pages>=previous_pages GROUP BY id,name ORDER BY n DESC,id",
+                'printers','printed_total'=>"WITH readings AS (SELECT p.id,p.name,l.date,l.total_pages,LAG(l.total_pages) OVER(PARTITION BY p.id ORDER BY l.date,l.id) previous_pages FROM glpi_printers p JOIN glpi_printerlogs l ON l.items_id=p.id AND l.itemtype='Printer' WHERE p.is_deleted=0 AND p.is_template=0 AND l.date IS NOT NULL) SELECT id AS object_id,CONCAT(name,' #',id) AS label,SUM(total_pages-previous_pages) AS n FROM readings WHERE date>=CURRENT_DATE-INTERVAL 29 DAY AND previous_pages IS NOT NULL AND total_pages>=previous_pages GROUP BY id,name ORDER BY n DESC,id",
                 'tickets'=>"SELECT status AS label,COUNT(*) AS n FROM glpi_tickets WHERE is_deleted=0 GROUP BY status ORDER BY status",
                 'ticket_days'=>"SELECT DATE(date_creation) AS label,COUNT(*) AS n FROM glpi_tickets WHERE is_deleted=0 AND date_creation>=CURRENT_DATE-INTERVAL 29 DAY GROUP BY DATE(date_creation) ORDER BY label",
                 'states'=>"SELECT COALESCE(s.completename,'Не указано') AS label,COUNT(*) AS n FROM glpi_computers c LEFT JOIN glpi_states s ON s.id=c.states_id WHERE c.is_deleted=0 AND c.is_template=0 GROUP BY c.states_id,s.completename ORDER BY n DESC",
@@ -54,7 +54,8 @@ final class NativeDiskCards
                 $out['number']+=$num;
                 if($key==='ticket_days') {$daily[$r['label']]=$num;continue;}
                 $label=$key==='tickets'?\Ticket::getStatus((int)$r['label']):$r['label'];
-                $out['data'][]=$entry($label,$num);
+                $link=$key==='printers'?Drilldown::object('printer',(int)$r['object_id']):($key==='tickets'?Drilldown::search('ticket',12,(string)$r['label']):'');
+                $out['data'][]=$entry($label,$num,$link);
             }
             if($key==='printers') $out['data']=array_slice($out['data'],0,10);
             if($key==='ticket_days'){
@@ -73,8 +74,8 @@ final class NativeDiskCards
                 if (DiskPolicy::stale($r)) $stale++; else $fresh++;
                 $groups[$r['entity_name']]=($groups[$r['entity_name']]??0)+1;
             }
-            if ($key==='stale' || $key==='total_computers') { $out['number']=$key==='stale'?$stale:$fresh+$stale; return $out; }
-            if ($key==='freshness') $out['data']=[$entry('Актуальные',$fresh),$entry('Устаревшие',$stale)];
+            if ($key==='stale' || $key==='total_computers') { $out['number']=$key==='stale'?$stale:$fresh+$stale; $out['url']=$key==='stale'?$url.'#stale-computers':($CFG_GLPI['root_doc']??'').'/front/computer.php'; return $out; }
+            if ($key==='freshness') $out['data']=[$entry('Актуальные',$fresh),$entry('Устаревшие',$stale,$url.'#stale-computers')];
             else { arsort($groups); foreach ($groups as $name=>$n) $out['data'][]=$entry($name,$n); }
             $out['number']=$fresh+$stale;
             return $out;
@@ -84,7 +85,7 @@ final class NativeDiskCards
         $counts=DiskPolicy::summarize($rows,$p)['disks'];
         $fresh=array_values(array_filter($rows,static fn($r)=>!DiskPolicy::stale($r)));
         if ($key==='critical') { $out['number']=$counts[95]; $out['url']=$url.'?system=1&severity=95'; return $out; }
-        if ($key==='low') { $out['number']=count(array_filter($fresh,static fn($r)=>(int)$r['free_mib']<10240)); return $out; }
+        if ($key==='low') { $out['number']=count(array_filter($fresh,static fn($r)=>(int)$r['free_mib']<10240)); $out['url']=$url.'?system=1&severity=fresh&low=1&sort=free_mib&dir=asc'; return $out; }
         if ($key==='distribution') {
             foreach (DiskPolicy::labels($p) as $k=>$label) $out['data'][]=$entry($label,$counts[$k],$url.'?system=1&severity='.$k);
             $out['number']=count($rows);

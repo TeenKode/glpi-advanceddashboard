@@ -72,6 +72,7 @@ async function post(page, fields) {
         assert.match(await page.locator('.container-xl').last().innerText(), /98%/, 'disk monitoring should show 98% occupancy');
         await page.locator('select[name=severity]').selectOption('95');
         await page.getByRole('button',{name:'Показать',exact:true}).click();
+        await page.getByRole('link',{name:'CI test PC',exact:true}).first().waitFor();
         assert.match(await page.locator('.container-xl').last().innerText(), /CI test PC/);
         const csv = await page.request.get(base+'/plugins/advanceddashboard/front/disks.php?export=csv&severity=95');
         assert.ok(csv.ok());
@@ -143,6 +144,18 @@ async function post(page, fields) {
             assert.ok(!res.html.includes('card-error'),id);
         }
         assert.match(results.advdash_builtin_ranking.html,/CI test PC/);
+        assert.match(results.advdash_builtin_ranking.html,/computer=|computer\\u003D/);
+        assert.match(results.advdash_builtin_printers.html,/printer\.form\.php/);
+        const legacy=await page.evaluate(async()=>{
+            const d=window.GLPI.Dashboard.getActiveDashboard();
+            const id=Object.keys(d.all_cards).find(k=>k.startsWith('advdash_source_series_')&&d.all_cards[k].widgettype.length===1&&d.all_cards[k].widgettype[0]==='hBars'&&/10.*(?:GiB|ГиБ)/i.test(d.all_cards[k].label));
+            if(!id)return null;
+            const u=new URL('/ajax/dashboard.php',location.origin);
+            for(const [k,v] of Object.entries({action:'get_card',dashboard:d.current_name,card_id:id,'args[widgettype]':'hBars','args[color]':'#FAFAFA','args[force]':'1','args[limit]':'10'}))u.searchParams.set(k,v);
+            return await (await fetch(u,{headers:{'X-Requested-With':'XMLHttpRequest'}})).text();
+        });
+        assert.ok(legacy,'legacy disk ranking source');
+        assert.match(legacy,/computer\.form\.php/);
         // Isolated plugin-originated grid item in the real page: no edits to the saved dashboard.
         await page.evaluate(() => {
             const item = document.createElement('div');
