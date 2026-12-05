@@ -37,7 +37,7 @@ use GlpiPlugin\Advanceddashboard\Dashboard;
 use GlpiPlugin\Advanceddashboard\Profile;
 use GlpiPlugin\Advanceddashboard\Source;
 
-define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '1.0.1');
+define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '1.1.0');
 
 // Minimal GLPI version, inclusive
 define('PLUGIN_ADVANCEDDASHBOARD_MIN_GLPI', '12.0.0');
@@ -133,7 +133,7 @@ function plugin_version_advanceddashboard()
         'version'      => PLUGIN_ADVANCEDDASHBOARD_VERSION,
         'author'       => 'Loonaire',
         'license'      => 'GPLv2+',
-        'homepage'     => 'https://github.com/loonaire/glpi-advanceddashboard',
+        'homepage'     => 'https://github.com/TeenKode/glpi-advanceddashboard',
         'requirements' => [
             'glpi' => [
                 'min' => PLUGIN_ADVANCEDDASHBOARD_MIN_GLPI,

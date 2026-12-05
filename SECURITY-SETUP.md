@@ -59,3 +59,9 @@ The reporting connection validates SHOW GRANTS and refuses accounts with roles, 
 The CI suite starts an isolated MariaDB 11.4 container with synthetic data to exercise both valid and excessive grants, metadata restrictions, write denial and result limits. This does not substitute for testing the full GLPI application.
 
 Fresh installations no longer create demo sources. Existing source definitions are left untouched on upgrade and must be adjusted to approved reporting views. See [report templates](docs/REPORT-TEMPLATES.md).
+
+## Web setup (1.1.0)
+
+Open Tools → Advanced Dashboards → Dashboard setup. Enter the local socket, reporting schema, restricted reader and approved views. Test validates the grants without writing; Save validates again and atomically writes the existing protected JSON path with mode 0600. Password is never sent back to the browser. A read-only config directory is supported via the documented offline file; do not make the entire GLPI installation writable. Always use HTTPS outside local test environments. Templates require DBA-provisioned views; import/export transfers definitions only, not credentials or result rows. Treat imported SQL and Markdown as trusted administrator content.
+
+For all five templates, use docs/provision-reporting.sql on a fresh reporting schema, with your GLPI schema and real random passwords. Enter the four view names in the setup wizard: glpi_report_computers, glpi_report_disks, glpi_report_printer_counters, glpi_report_tickets. The file is not an upgrade script; do not run blindly against an existing reporting schema.

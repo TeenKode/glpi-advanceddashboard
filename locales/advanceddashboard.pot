@@ -546,3 +546,132 @@ msgstr ""
 
 msgid "Reporting query failed or was refused."
 msgstr ""
+
+msgid "Enter a password for the new connection."
+msgstr ""
+
+msgid "The protected GLPI configuration directory is not writable."
+msgstr ""
+
+msgid "Cannot save reporting configuration."
+msgstr ""
+
+msgid "Invalid dashboard or card name."
+msgstr ""
+
+msgid "Dashboard definition is too large."
+msgstr ""
+
+msgid "Invalid dashboard JSON."
+msgstr ""
+
+msgid "Cannot import dashboard."
+msgstr ""
+
+msgid "Disk space (C: heuristic)"
+msgstr ""
+
+msgid "Computers with less than 10% free"
+msgstr ""
+
+msgid "Disk space distribution"
+msgstr ""
+
+msgid "Disks with less than 10 GiB free"
+msgstr ""
+
+msgid "Computer inventory"
+msgstr ""
+
+msgid "Computers"
+msgstr ""
+
+msgid "Computers by organization"
+msgstr ""
+
+msgid "Inventory freshness"
+msgstr ""
+
+msgid "No inventory in seven days"
+msgstr ""
+
+msgid "Stale computer inventory"
+msgstr ""
+
+msgid "Printer counters"
+msgstr ""
+
+msgid "Observed page counter increase (30 days)"
+msgstr ""
+
+msgid "Ticket statistics"
+msgstr ""
+
+msgid "Required reporting views are unavailable."
+msgstr ""
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "Connection and permissions verified."
+msgstr ""
+
+msgid "Dashboard setup"
+msgstr ""
+
+msgid "Reporting connection"
+msgstr ""
+
+msgid "Create the restricted database account and approved views first. Never use the main GLPI database account."
+msgstr ""
+
+msgid "Reporting connection is not configured or invalid."
+msgstr ""
+
+msgid "Unix socket"
+msgstr ""
+
+msgid "Reporting database"
+msgstr ""
+
+msgid "Database username"
+msgstr ""
+
+msgid "Database password"
+msgstr ""
+
+msgid "Approved views (comma separated)"
+msgstr ""
+
+msgid "Leave the password blank to keep it for an unchanged connection."
+msgstr ""
+
+msgid "Test connection"
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Dashboard templates"
+msgstr ""
+
+msgid "Templates create a new dashboard. Required reporting views must exist first."
+msgstr ""
+
+msgid "Create dashboard"
+msgstr ""
+
+msgid "Import dashboard"
+msgstr ""
+
+msgid "Paste a trusted JSON definition. Import creates a copy and never overwrites existing dashboards. Review imported SQL before opening the dashboard."
+msgstr ""
+
+msgid "Export dashboard"
+msgstr ""
+
+msgid "The JSON includes SQL definitions, not passwords or query results."
+msgstr ""
+
+msgid "An unexpected error occurred."
+msgstr ""

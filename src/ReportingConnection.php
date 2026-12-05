@@ -28,6 +28,11 @@ final class ReportingConnection
         } catch (\Throwable) {
             throw new RuntimeException(__('Invalid reporting configuration.', 'advanceddashboard'));
         }
+        return self::$config = self::normalize($c);
+    }
+
+    private static function normalize(mixed $c): array
+    {
         if (!is_array($c) || !is_string($c['database'] ?? null)
             || !preg_match('/^[a-zA-Z0-9_]+$/D', $c['database'])
             || !is_string($c['username'] ?? null) || $c['username'] === ''
@@ -40,7 +45,15 @@ final class ReportingConnection
                 throw new RuntimeException(__('Invalid reporting table allowlist.', 'advanceddashboard'));
             }
         }
-        return self::$config = $c;
+        $socket = $c['socket'] ?? '/run/mysqld/mysqld.sock';
+        if (!is_string($socket) || !preg_match('~^/[a-zA-Z0-9_./-]+$~D', $socket)) {
+            throw new RuntimeException(__('Invalid reporting database socket.', 'advanceddashboard'));
+        }
+        if (count($c['tables']) > 100 || strlen($c['username']) > 128 || strlen($c['password']) > 1024) {
+            throw new RuntimeException(__('Invalid reporting configuration.', 'advanceddashboard'));
+        }
+        return ['socket' => $socket, 'database' => $c['database'], 'username' => $c['username'],
+            'password' => $c['password'], 'tables' => array_values(array_unique($c['tables']))];
     }
 
     public static function tables(): array
@@ -59,7 +72,11 @@ final class ReportingConnection
         if (self::$pdo !== null) {
             return self::$pdo;
         }
-        $c = self::config();
+        return self::$pdo = self::open(self::config());
+    }
+
+    private static function open(array $c): PDO
+    {
         $socket = $c['socket'] ?? '/run/mysqld/mysqld.sock';
         // Local Unix socket only; no accidental plaintext remote DB connection.
         if (!is_string($socket) || !preg_match('~^/[a-zA-Z0-9_./-]+$~D', $socket)) {
@@ -77,7 +94,7 @@ final class ReportingConnection
                     PDO::ATTR_TIMEOUT => 5,
                 ]);
             self::validateGrants($pdo, $c);
-            return self::$pdo = $pdo;
+            return $pdo;
         } catch (RuntimeException $e) {
             if ($e instanceof \PDOException) {
                 throw new RuntimeException(__('Reporting database connection failed.', 'advanceddashboard'));
@@ -86,6 +103,73 @@ final class ReportingConnection
         } catch (\Throwable) {
             throw new RuntimeException(__('Reporting database connection failed.', 'advanceddashboard'));
         }
+    }
+
+    private static function requireEdit(): void
+    {
+        if (!Access::edit()) {
+            throw new RuntimeException(__('Access denied.', 'advanceddashboard'));
+        }
+    }
+
+    public static function settings(): array
+    {
+        self::requireEdit();
+        try {
+            $c = self::config();
+            unset($c['password']);
+            return $c;
+        } catch (RuntimeException) {
+            return ['socket' => '/run/mysqld/mysqld.sock', 'database' => 'advdash_reporting',
+                'username' => 'advdash_reader', 'tables' => []];
+        }
+    }
+
+    /** Validate candidate without changing active config or exposing passwords. */
+    public static function configure(array $input, bool $save): void
+    {
+        self::requireEdit();
+        if (($input['password'] ?? '') === '') {
+            $old = self::config();
+            if (($input['username'] ?? null) !== $old['username']
+                || ($input['database'] ?? null) !== $old['database']
+                || ($input['socket'] ?? null) !== $old['socket']) {
+                throw new RuntimeException(__('Enter a password for the new connection.', 'advanceddashboard'));
+            }
+            $input['password'] = $old['password'];
+        }
+        $candidate = self::normalize($input);
+        $pdo = self::open($candidate);
+        $pdo = null;
+        if (!$save) {
+            return;
+        }
+
+        $dir = realpath(GLPI_CONFIG_DIR);
+        $public = realpath(GLPI_ROOT . '/public');
+        if ($dir === false || !is_writable($dir) || ($public !== false && ($dir === $public || str_starts_with($dir, $public . '/')))) {
+            throw new RuntimeException(__('The protected GLPI configuration directory is not writable.', 'advanceddashboard'));
+        }
+        $path = $dir . '/advanceddashboard-reporting.json';
+        if (is_link($path)) {
+            throw new RuntimeException(__('Cannot save reporting configuration.', 'advanceddashboard'));
+        }
+        $tmp = tempnam($dir, '.advdash-');
+        if ($tmp === false || dirname($tmp) !== $dir) {
+            if (is_string($tmp)) { @unlink($tmp); }
+            throw new RuntimeException(__('Cannot save reporting configuration.', 'advanceddashboard'));
+        }
+        try {
+            $json = json_encode($candidate, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
+            if (!chmod($tmp, 0600) || file_put_contents($tmp, $json, LOCK_EX) !== strlen($json)
+                || !rename($tmp, $path)) {
+                throw new RuntimeException(__('Cannot save reporting configuration.', 'advanceddashboard'));
+            }
+        } finally {
+            if (is_file($tmp)) { @unlink($tmp); }
+        }
+        self::$config = $candidate;
+        self::$pdo = null;
     }
 
     /** Refuse accidentally privileged accounts, roles, and base-table grants. */

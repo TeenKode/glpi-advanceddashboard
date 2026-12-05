@@ -1,3 +1,7 @@
+# Version 1.1.0
+
+Open Tools → Advanced Dashboards → Dashboard setup. First provision the restricted database account and views using [SECURITY-SETUP.md](SECURITY-SETUP.md). Test and save the connection, then create a template or import/export JSON. The web service must be able to write the protected GLPI config directory to save settings; otherwise provision the JSON file offline. No privileged database account is ever accepted.
+
 # Security hardening (TeenKode fork)
 
 **Do not install on production until staging tests pass.** [Готовые примеры отчётов](docs/REPORT-TEMPLATES.md). Version 1.0.1 changes database setup: reports are disabled until a separate reporting database account is configured. See [SECURITY-SETUP.md](SECURITY-SETUP.md). Only authenticated administrators with configuration UPDATE rights, the root entity selected, access to every entity, and explicit plugin rights can use global dashboards. Entity-scoped dashboards are not supported yet. Do not grant the reporting account access to the primary GLPI database.
@@ -95,3 +99,9 @@ suivant celles du cœur.
 ## Licence
 
 GNU GPL v2 ou ultérieure (GPLv2+). Voir [`LICENSE`](LICENSE).
+
+For a fresh database setup, [docs/provision-reporting.sql](docs/provision-reporting.sql) provisions all four reporting views needed for the five templates. Replace the schema name and both password placeholders before executing as DBA.
+
+Computer state and organization cards group by GLPI state and entity IDs; they are inventory metadata, not live online/offline monitoring. Empty query results show a neutral no-data state rather than an error.
+
+The fork publishes milestone 1.1.0 from main only after the PHP, MariaDB and GLPI/browser CI jobs succeed. Release archives include a SHA-256 checksum.

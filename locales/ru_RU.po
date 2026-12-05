@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Dashboards 1.0.1\n"
+"Project-Id-Version: Advanced Dashboards 1.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2026-12-05 00:00+0000\n"
 "Last-Translator: TeenKode contributors\n"
@@ -556,3 +556,132 @@ msgstr "SQL-запрос содержит запрещённую констру�
 
 msgid "Reporting query failed or was refused."
 msgstr "Не удалось выполнить запрос отчёта, либо он был отклонён."
+
+msgid "Enter a password for the new connection."
+msgstr "Введите пароль для нового подключения."
+
+msgid "The protected GLPI configuration directory is not writable."
+msgstr "Защищённый каталог конфигурации GLPI недоступен для записи."
+
+msgid "Cannot save reporting configuration."
+msgstr "Не удалось сохранить конфигурацию отчётов."
+
+msgid "Invalid dashboard or card name."
+msgstr "Некорректное название дашборда или карточки."
+
+msgid "Dashboard definition is too large."
+msgstr "Определение дашборда слишком велико."
+
+msgid "Invalid dashboard JSON."
+msgstr "Некорректный JSON дашборда."
+
+msgid "Cannot import dashboard."
+msgstr "Не удалось импортировать дашборд."
+
+msgid "Disk space (C: heuristic)"
+msgstr "Заполненность дисков (предполагаемый системный C:)"
+
+msgid "Computers with less than 10% free"
+msgstr "Компьютеры со свободным местом менее 10%"
+
+msgid "Disk space distribution"
+msgstr "Распределение по свободному месту"
+
+msgid "Disks with less than 10 GiB free"
+msgstr "Диски со свободным местом менее 10 ГиБ"
+
+msgid "Computer inventory"
+msgstr "Компьютеры"
+
+msgid "Computers"
+msgstr "Компьютеры"
+
+msgid "Computers by organization"
+msgstr "Компьютеры по организациям"
+
+msgid "Inventory freshness"
+msgstr "Актуальность инвентаризации"
+
+msgid "No inventory in seven days"
+msgstr "Нет инвентаризации более семи дней"
+
+msgid "Stale computer inventory"
+msgstr "Устаревшие данные инвентаризации"
+
+msgid "Printer counters"
+msgstr "Счётчики принтеров"
+
+msgid "Observed page counter increase (30 days)"
+msgstr "Наблюдаемый прирост счётчиков страниц за 30 дней"
+
+msgid "Ticket statistics"
+msgstr "Статистика заявок"
+
+msgid "Required reporting views are unavailable."
+msgstr "Необходимые представления отчётов недоступны."
+
+msgid "Settings saved."
+msgstr "Настройки сохранены."
+
+msgid "Connection and permissions verified."
+msgstr "Подключение и права успешно проверены."
+
+msgid "Dashboard setup"
+msgstr "Настройка дашбордов"
+
+msgid "Reporting connection"
+msgstr "Подключение к базе отчётов"
+
+msgid "Create the restricted database account and approved views first. Never use the main GLPI database account."
+msgstr "Сначала создайте ограниченную учётную запись и разрешённые представления. Не используйте основную учётную запись БД GLPI."
+
+msgid "Reporting connection is not configured or invalid."
+msgstr "Подключение к базе отчётов не настроено или недействительно."
+
+msgid "Unix socket"
+msgstr "Сокет Unix"
+
+msgid "Reporting database"
+msgstr "База отчётов"
+
+msgid "Database username"
+msgstr "Имя пользователя БД"
+
+msgid "Database password"
+msgstr "Пароль БД"
+
+msgid "Approved views (comma separated)"
+msgstr "Разрешённые представления (через запятую)"
+
+msgid "Leave the password blank to keep it for an unchanged connection."
+msgstr "Оставьте пароль пустым, чтобы сохранить его при неизменных параметрах подключения."
+
+msgid "Test connection"
+msgstr "Проверить подключение"
+
+msgid "Save settings"
+msgstr "Сохранить настройки"
+
+msgid "Dashboard templates"
+msgstr "Шаблоны дашбордов"
+
+msgid "Templates create a new dashboard. Required reporting views must exist first."
+msgstr "Шаблон создаёт новый дашборд. Необходимые представления должны существовать заранее."
+
+msgid "Create dashboard"
+msgstr "Создать дашборд"
+
+msgid "Import dashboard"
+msgstr "Импорт дашборда"
+
+msgid "Paste a trusted JSON definition. Import creates a copy and never overwrites existing dashboards. Review imported SQL before opening the dashboard."
+msgstr "Вставьте доверенное JSON-определение. Импорт создаёт копию, не изменяя существующие дашборды. Проверьте SQL перед открытием дашборда."
+
+msgid "Export dashboard"
+msgstr "Экспорт дашборда"
+
+msgid "The JSON includes SQL definitions, not passwords or query results."
+msgstr "JSON содержит определения SQL, а не параметры подключения или результаты запросов."
+
+msgid "An unexpected error occurred."
+msgstr "Произошла непредвиденная ошибка."

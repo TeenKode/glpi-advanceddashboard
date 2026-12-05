@@ -63,6 +63,57 @@ async function post(page, fields) {
         await page.locator('#advdash-preview-result table').waitFor();
         assert.equal(await page.locator('#advdash-preview-result tbody tr').count(), 2);
         assert.equal(await page.evaluate(() => window.__advdashXss), undefined);
+        const manage = '/plugins/advanceddashboard/front/manage.php';
+        await page.goto(base + manage, { waitUntil: 'domcontentloaded' });
+        assert.ok(await page.locator('#advdash-connection-status').textContent());
+        assert.equal(await page.locator('#advdash-password').inputValue(), '');
+        assert.ok(!(await page.content()).includes('test-only-ci-password'), 'password not disclosed');
+        await page.locator('button[value=test]').click();
+        await page.locator('#advdash-manage-result.alert-success').waitFor();
+        await page.locator('#advdash-password').fill('wrong-password');
+        await page.locator('button[value=save]').click();
+        await page.locator('#advdash-manage-result.alert-danger').waitFor();
+        // Failed candidate did not replace working configuration.
+        await page.locator('button[value=save]').click();
+        await page.locator('#advdash-manage-result.alert-success').waitFor();
+        assert.equal(await page.locator('#advdash-password').inputValue(), '');
+        for (const key of ['disks','computers','inventory','printers','tickets']) {
+            await page.locator('form').filter({has: page.locator('input[name=template][value='+key+']')}).locator('button[value=template]').click();
+            await page.waitForURL('**/dashboard.view.php*');
+            assert.ok(await page.locator('.advdash-card').count() > 0, 'template created '+key);
+            assert.equal(await page.locator('.advdash-error').count(), 0, 'template renders '+key+': '+(await page.locator('.advdash-error').allTextContents()).join('; '));
+            if (key === 'disks') {
+                assert.equal(await page.locator('.advdash-card table tbody tr').count(),1,'low disk row');
+                assert.ok((await page.locator('.advdash-card table tbody').textContent()).includes('CI test PC'));
+            }
+            if (key === 'inventory') {
+                assert.equal(await page.locator('.advdash-card table tbody tr').count(),1,'stale computer row');
+            }
+            await page.goto(base + manage, {waitUntil:'domcontentloaded'});
+        }
+        const definition = JSON.stringify({format:'advdash/1',name:'CI portable',cards:[{title:'CI computer total',type:'bignumber',sql:'SELECT COUNT(*) AS total FROM glpi_report_computers'}]});
+        await page.locator('textarea[name=definition]').fill('not-json');
+        await page.locator('button[value=import]').click();
+        await page.locator('#advdash-manage-result.alert-danger').waitFor();
+        const badDefinition = JSON.stringify({format:'advdash/1',name:'CI rejected',cards:[{title:'bad query',type:'table',sql:'DELETE FROM glpi_report_computers'}]});
+        await page.locator('textarea[name=definition]').fill(badDefinition);
+        await page.locator('button[value=import]').click();
+        await page.locator('#advdash-manage-result.alert-danger').waitFor();
+        await page.locator('textarea[name=definition]').fill(definition);
+        await page.locator('button[value=import]').click();
+        await page.waitForURL('**/dashboard.form.php*');
+        await page.goto(base + manage, {waitUntil:'domcontentloaded'});
+        await page.locator('select[name=dashboard_id]').selectOption({label:'CI portable'});
+        const downloadPromise = page.waitForEvent('download');
+        await page.locator('button[value=export]').click();
+        const download = await downloadPromise;
+        const stream = await download.createReadStream();
+        const chunks = [];
+        for await (const chunk of stream) chunks.push(chunk);
+        const exported = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        assert.equal(exported.name,'CI portable');
+        assert.equal(exported.cards[0].sql,'SELECT COUNT(*) AS total FROM glpi_report_computers');
+        assert.ok(!JSON.stringify(exported).includes('test-only-ci-password'));
         await page.close();
 
         const restricted = await browser.newPage();
@@ -71,6 +122,8 @@ async function post(page, fields) {
         assert.equal(await restricted.locator('input[name=advdash_csrf]').count(), 0, 'restricted profile cannot access source form');
         const restrictedResult = await post(restricted, { action: 'preview_source', source_type: 'sql', query, advdash_csrf: token });
         assert.notEqual(restrictedResult.result?.ok, true, 'restricted profile cannot execute SQL');
+        await restricted.goto(base + '/plugins/advanceddashboard/front/manage.php', {waitUntil:'domcontentloaded'});
+        assert.equal(await restricted.locator('#advdash-password').count(),0,'restricted profile cannot configure DB');
         await restricted.close();
         const anonymous = await browser.newPage();
         await anonymous.goto(base + '/', { waitUntil: 'domcontentloaded' });

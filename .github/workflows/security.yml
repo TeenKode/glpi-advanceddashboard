@@ -113,15 +113,20 @@ jobs:
         run: |
           docker exec -i glpi-ci-db mariadb -uroot -ptest-only-root-password <<'SQL'
           INSERT INTO glpi_ci.glpi_computers (name,entities_id) VALUES ('CI test PC',0),('<img src=x onerror=window.__advdashXss=1>',0);
-          CREATE DATABASE advdash_reporting;
-          CREATE USER 'advdash_reader'@'localhost' IDENTIFIED BY 'test-only-ci-password';
-          CREATE USER 'advdash_definer'@'localhost' IDENTIFIED BY 'test-only-definer-password';
-          GRANT SELECT (id,name) ON glpi_ci.glpi_computers TO 'advdash_definer'@'localhost';
-          CREATE DEFINER='advdash_definer'@'localhost' SQL SECURITY DEFINER VIEW advdash_reporting.glpi_report_computers AS SELECT id,name FROM glpi_ci.glpi_computers;
-          GRANT SELECT ON advdash_reporting.glpi_report_computers TO 'advdash_reader'@'localhost';
+          UPDATE glpi_ci.glpi_computers SET last_inventory_update=NOW() WHERE name='CI test PC';
+          INSERT INTO glpi_ci.glpi_items_disks (itemtype,items_id,mountpoint,totalsize,freesize)
+            SELECT 'Computer',id,'C:',102400,2048 FROM glpi_ci.glpi_computers WHERE name='CI test PC';
+          INSERT INTO glpi_ci.glpi_printers (name) VALUES ('CI printer');
+          SET @printer=LAST_INSERT_ID();
+          INSERT INTO glpi_ci.glpi_printerlogs (itemtype,items_id,date,total_pages) VALUES
+            ('Printer',@printer,CURRENT_DATE - INTERVAL 2 DAY,100),('Printer',@printer,CURRENT_DATE - INTERVAL 1 DAY,125);
+          INSERT INTO glpi_ci.glpi_tickets (name,date_creation,status) VALUES ('CI ticket',NOW(),1);
           SQL
+          sed -e 's/ON glpi\./ON glpi_ci./g' -e 's/FROM glpi\./FROM glpi_ci./g' -e 's/JOIN glpi\./JOIN glpi_ci./g' \
+            -e 's/REPLACE_READER_PASSWORD/test-only-ci-password/g' -e 's/REPLACE_DEFINER_PASSWORD/test-only-definer-password/g' \
+            docs/provision-reporting.sql | docker exec -i glpi-ci-db mariadb -uroot -ptest-only-root-password
           umask 077
-          printf '{"socket":"%s/glpi-socket/mysqld.sock","database":"advdash_reporting","username":"advdash_reader","password":"test-only-ci-password","tables":["glpi_report_computers"]}\n' "$RUNNER_TEMP" > "$RUNNER_TEMP/glpi/config/advanceddashboard-reporting.json"
+          printf '{"socket":"%s/glpi-socket/mysqld.sock","database":"advdash_reporting","username":"advdash_reader","password":"test-only-ci-password","tables":["glpi_report_computers","glpi_report_disks","glpi_report_printer_counters","glpi_report_tickets"]}\n' "$RUNNER_TEMP" > "$RUNNER_TEMP/glpi/config/advanceddashboard-reporting.json"
       - name: Browser security and preview smoke tests
         run: |
           npm install --no-save --no-package-lock playwright
@@ -149,3 +154,40 @@ jobs:
       - name: Remove test database
         if: always()
         run: docker rm -f glpi-ci-db || true
+
+  publish:
+    name: Publish verified main version
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'TeenKode/glpi-advanceddashboard'
+    needs: [checks, mariadb, glpi-install]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: advdash-main-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and publish version 1.1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n "s/^define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '\\(.*\\)');/\\1/p" setup.php)
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$VERSION" != '1.1.0' ]]; then exit 0; fi
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release already published; refusing to replace it."
+            exit 0
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "Tag already exists without a release; inspect before publishing."
+            exit 1
+          fi
+          grep -q "<num>$VERSION</num>" advanceddashboard.xml
+          ARCHIVE="glpi-advanceddashboard-$VERSION.tar.gz"
+          git archive --format=tar --prefix=advanceddashboard/ HEAD | gzip -9 > "$ARCHIVE"
+          sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+          tar -tzf "$ARCHIVE"
+          awk -v version="$VERSION" '/^## / {if(found) exit; if(index($0,"["version"]")>0) found=1; next} found {print}' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$VERSION" "$ARCHIVE" "$ARCHIVE.sha256" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
