@@ -113,6 +113,14 @@ jobs:
         run: |
           docker exec -i glpi-ci-db mariadb -uroot -ptest-only-root-password <<'SQL'
           INSERT INTO glpi_ci.glpi_computers (name,entities_id) VALUES ('CI test PC',0),('<img src=x onerror=window.__advdashXss=1>',0);
+          UPDATE glpi_ci.glpi_computers SET last_inventory_update=NOW() WHERE name='CI test PC';
+          INSERT INTO glpi_ci.glpi_items_disks (itemtype,items_id,mountpoint,totalsize,freesize)
+            SELECT 'Computer',id,'C:',102400,2048 FROM glpi_ci.glpi_computers WHERE name='CI test PC';
+          INSERT INTO glpi_ci.glpi_printers (name) VALUES ('CI printer');
+          SET @printer=LAST_INSERT_ID();
+          INSERT INTO glpi_ci.glpi_printerlogs (itemtype,items_id,date,total_pages) VALUES
+            ('Printer',@printer,CURRENT_DATE - INTERVAL 2 DAY,100),('Printer',@printer,CURRENT_DATE - INTERVAL 1 DAY,125);
+          INSERT INTO glpi_ci.glpi_tickets (name,date_creation,status) VALUES ('CI ticket',NOW(),1);
           SQL
           sed -e 's/ON glpi\./ON glpi_ci./g' -e 's/FROM glpi\./FROM glpi_ci./g' -e 's/JOIN glpi\./JOIN glpi_ci./g' \
             -e 's/REPLACE_READER_PASSWORD/test-only-ci-password/g' -e 's/REPLACE_DEFINER_PASSWORD/test-only-definer-password/g' \

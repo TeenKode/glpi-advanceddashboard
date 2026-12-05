@@ -899,7 +899,7 @@ class Card extends CommonDBTM
         $max = min($max, 1000);
 
         if (count($rows) === 0) {
-            return "<div class='advdash-error h-100 d-flex align-items-center justify-content-center'>"
+            return "<div class='advdash-nodata h-100 d-flex align-items-center justify-content-center'>"
                 . "<div class='text-secondary'>" . htmlescape(__('No data found')) . "</div></div>";
         }
 

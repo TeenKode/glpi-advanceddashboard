@@ -4,7 +4,7 @@
 CREATE DATABASE advdash_reporting CHARACTER SET utf8mb4;
 CREATE USER 'advdash_reader'@'localhost' IDENTIFIED BY 'REPLACE_READER_PASSWORD';
 CREATE USER 'advdash_view_definer'@'localhost' IDENTIFIED BY 'REPLACE_DEFINER_PASSWORD' ACCOUNT LOCK;
-GRANT SELECT (id,name,entities_id,locations_id,is_deleted,is_template,last_inventory_update)
+GRANT SELECT (id,name,entities_id,locations_id,states_id,is_deleted,is_template,last_inventory_update)
 ON glpi.glpi_computers TO 'advdash_view_definer'@'localhost';
 GRANT SELECT (items_id,itemtype,mountpoint,totalsize,freesize,is_deleted)
 ON glpi.glpi_items_disks TO 'advdash_view_definer'@'localhost';
@@ -16,7 +16,7 @@ GRANT SELECT (id,status,date_creation,is_deleted)
 ON glpi.glpi_tickets TO 'advdash_view_definer'@'localhost';
 
 CREATE DEFINER='advdash_view_definer'@'localhost' SQL SECURITY DEFINER VIEW advdash_reporting.glpi_report_computers AS
-SELECT id,name,entities_id,locations_id,last_inventory_update FROM glpi.glpi_computers
+SELECT id,name,entities_id,locations_id,states_id,last_inventory_update FROM glpi.glpi_computers
 WHERE is_deleted=0 AND is_template=0;
 CREATE DEFINER='advdash_view_definer'@'localhost' SQL SECURITY DEFINER VIEW advdash_reporting.glpi_report_disks AS
 SELECT c.id AS computer_id,c.name AS computer_name,c.entities_id,c.locations_id,c.last_inventory_update,

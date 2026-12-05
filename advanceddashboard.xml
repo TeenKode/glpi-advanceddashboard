@@ -12,10 +12,10 @@
             <fr>Créez des tableaux de bord très avancés directement dans GLPI. Les sources de données sont des requêtes SQL SELECT brutes ou construites avec l'éditeur visuel (table, colonnes, agrégations COUNT/SUM/AVG/MIN/MAX, regroupement par date, filtres, tri et limite, le tout validé sur le schéma de la base). Les cartes affichent courbes, aires, barres, barres empilées, camemberts, anneaux, nombres et tableaux avec les moteurs ECharts et gridstack fournis dans le cœur de GLPI, dans une grille réorganisable par glisser-déposer. Les sources de données sont aussi exposées comme cartes dans les tableaux de bord natifs de GLPI.</fr>
          </long>
       </description>
-      <homepage>https://github.com/loonaire/glpi-advanceddashboard</homepage>
-      <download>https://github.com/loonaire/glpi-advanceddashboard/releases</download>
-      <issues>https://github.com/loonaire/glpi-advanceddashboard/issues</issues>
-      <readme>https://raw.githubusercontent.com/loonaire/glpi-advanceddashboard/refs/heads/main/README.md</readme>
+      <homepage>https://github.com/TeenKode/glpi-advanceddashboard</homepage>
+      <download>https://github.com/TeenKode/glpi-advanceddashboard/releases</download>
+      <issues>https://github.com/TeenKode/glpi-advanceddashboard/issues</issues>
+      <readme>https://raw.githubusercontent.com/TeenKode/glpi-advanceddashboard/refs/heads/main/README.md</readme>
       <authors>
          <author>Loonaire</author>
       </authors>

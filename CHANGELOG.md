@@ -5,6 +5,7 @@
 - Versioned JSON import/export; imports create copies and validate definitions transactionally.
 - Preserve 1.0.1 security boundaries and fail-closed grant checks.
 - Add Russian setup translations, DBA provisioning SQL and browser-level template and import/export regression tests.
+- Distinguish empty tables from query errors and include computer lifecycle status counts.
 
 ## [1.0.1]
 

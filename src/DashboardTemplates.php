@@ -18,6 +18,7 @@ final class DashboardTemplates
             'computers' => ['name'=>$t('Computer inventory'), 'views'=>['glpi_report_computers'], 'cards'=>[
                 $card($t('Computers'), 'bignumber', 'SELECT COUNT(*) AS computers FROM glpi_report_computers'),
                 $card($t('Computers by organization'), 'bar', 'SELECT CAST(entities_id AS CHAR) AS entity,COUNT(*) AS computers FROM glpi_report_computers GROUP BY entities_id'),
+                $card($t('Computers') . ' — ' . __('Status'), 'bar', 'SELECT CAST(states_id AS CHAR) AS status,COUNT(*) AS computers FROM glpi_report_computers GROUP BY states_id',12,4),
             ]],
             'inventory' => ['name'=>$t('Inventory freshness'), 'views'=>['glpi_report_computers'], 'cards'=>[
                 $card($t('No inventory in seven days'), 'bignumber', 'SELECT COUNT(*) AS computers FROM glpi_report_computers WHERE last_inventory_update IS NULL OR last_inventory_update < NOW() - INTERVAL 7 DAY'),
