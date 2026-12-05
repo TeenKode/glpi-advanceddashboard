@@ -107,6 +107,11 @@ function plugin_advanceddashboard_install()
         ) ENGINE=InnoDB DEFAULT CHARSET={$default_charset} COLLATE={$default_collation} ROW_FORMAT=DYNAMIC;");
     }
 
+    if (!\GlpiPlugin\Advanceddashboard\DiskHistory::install()) {
+        return false;
+    }
+    CronTask::register(\GlpiPlugin\Advanceddashboard\DiskHistory::class, 'diskhistory', 900, ['mode' => CronTask::MODE_EXTERNAL]);
+
     // Custom profile right for the plugin, granted by default to the profiles
     // allowed to update the GLPI configuration. addRight() first: it inserts
     // the rows with the proper value, while addProfileRights() would create
@@ -143,7 +148,7 @@ function plugin_advanceddashboard_uninstall()
 {
     global $DB;
 
-    foreach ([Card::getTable(), Source::getTable(), Dashboard::getTable()] as $table) {
+    foreach ([\GlpiPlugin\Advanceddashboard\DiskHistory::TABLE, Card::getTable(), Source::getTable(), Dashboard::getTable()] as $table) {
         if ($DB->tableExists($table)) {
             $DB->doQuery('DROP TABLE `' . $table . '`');
         }

@@ -112,3 +112,12 @@ The fork publishes milestone 1.1.0 from main only after the PHP, MariaDB and GLP
 
 ### Direct provisioning helper
 On the MariaDB host, as DBA/root, run `bash docs/provision-direct.sh YOUR_GLPI_DATABASE` from the installed plugin directory. It checks for the five existing GLPI tables and refuses an existing reader account. It prints the generated password for the setup wizard. No schema, view or core table DDL is issued. If a grant fails, inspect the account before retrying. Do not run with shell tracing enabled.
+
+
+## Мониторинг дисков (1.2.0)
+
+После обновления выполните штатное обновление плагина GLPI (не удаляйте его). В **Инструменты → Advanced Dashboards → Мониторинг дисков** доступна сводка, фильтры подразделений и предполагаемых системных разделов. В карточке компьютера есть вкладка «История дисков». Доступ соответствует существующей глобальной административной политике плагина.
+
+В **Настройка → Автоматические действия** найдите `diskhistory`, режим CLI, период 15 минут. При каждом запуске сохраняется последняя доступная инвентаризация динамических разделов (не старше 7 дней); повторные записи не добавляются. Если между запусками было несколько инвентаризаций, промежуточные могут быть пропущены. История начинается после установки, прошлые измерения не восстанавливаются. Хранение 365 дней. Новая таблица находится в существующей БД GLPI; отдельная БД и дополнительные права reporting-пользователя не нужны. Удаление плагина удаляет его историю.
+
+Пороги 85/90/95% отображаются в сводке. Внешние уведомления не включены. Прогноз — линейная оценка при наличии минимум 3 измерений за 7 дней, без изменения ёмкости, на горизонте до года. C: и / — эвристика, а не достоверный признак системного раздела.

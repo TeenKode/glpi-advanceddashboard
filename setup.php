@@ -37,7 +37,7 @@ use GlpiPlugin\Advanceddashboard\Dashboard;
 use GlpiPlugin\Advanceddashboard\Profile;
 use GlpiPlugin\Advanceddashboard\Source;
 
-define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '1.1.1');
+define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '1.2.0');
 
 // Minimal GLPI version, inclusive
 define('PLUGIN_ADVANCEDDASHBOARD_MIN_GLPI', '12.0.0');
@@ -63,6 +63,8 @@ function plugin_init_advanceddashboard()
 
     // Rights of the plugin, editable in a tab of the profiles.
     Plugin::registerClass(Profile::class, ['addtabon' => \Profile::class]);
+
+    Plugin::registerClass(\GlpiPlugin\Advanceddashboard\DiskTab::class, ['addtabon' => \Computer::class]);
 
     // Script and stylesheet of the plugin pages. They are served by
     // front/asset.php and not as static files: "/plugins/<key>/js/x.js" only
