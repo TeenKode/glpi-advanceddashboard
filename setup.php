@@ -37,7 +37,7 @@ use GlpiPlugin\Advanceddashboard\Dashboard;
 use GlpiPlugin\Advanceddashboard\Profile;
 use GlpiPlugin\Advanceddashboard\Source;
 
-define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '1.2.0');
+define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '1.2.1');
 
 // Minimal GLPI version, inclusive
 define('PLUGIN_ADVANCEDDASHBOARD_MIN_GLPI', '12.0.0');
@@ -76,6 +76,12 @@ function plugin_init_advanceddashboard()
     if (plugin_advanceddashboard_is_plugin_page()) {
         $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['advanceddashboard'] = plugin_advanceddashboard_asset_url('advdash.js');
         $PLUGIN_HOOKS[Hooks::ADD_CSS]['advanceddashboard']        = plugin_advanceddashboard_asset_url('advdash.css');
+    }
+
+    else {
+        // The native dashboard does not resize ECharts when a grid item changes.
+        $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['advanceddashboard'] = plugin_advanceddashboard_asset_url('native-dashboards.js');
+        $PLUGIN_HOOKS[Hooks::ADD_CSS]['advanceddashboard'] = plugin_advanceddashboard_asset_url('native-dashboards.css');
     }
 
     // Expose the data sources of the plugin to the NATIVE GLPI dashboards

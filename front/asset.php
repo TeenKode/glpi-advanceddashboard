@@ -44,6 +44,8 @@
 use Symfony\Component\HttpFoundation\Response;
 
 $files = [
+    'native-dashboards.js' => ['public/js/native-dashboards.js', 'application/javascript; charset=UTF-8'],
+    'native-dashboards.css' => ['public/css/native-dashboards.css', 'text/css; charset=UTF-8'],
     'advdash.js'  => ['public/js/advdash.js', 'application/javascript; charset=UTF-8'],
     'advdash.css' => ['public/css/advdash.css', 'text/css; charset=UTF-8'],
 ];

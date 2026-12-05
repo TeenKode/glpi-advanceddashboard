@@ -107,6 +107,40 @@ async function post(page, fields) {
             }
             await page.goto(base + manage, {waitUntil:'domcontentloaded'});
         }
+        // Test the actual native assets page, including the asynchronous ECharts init.
+        await page.goto(base + '/front/dashboard_assets.php', {waitUntil:'domcontentloaded'});
+        await page.waitForFunction(() => window.echarts && window.GLPI?.Dashboard?.getActiveDashboard?.(),{},{timeout:30000});
+        await page.waitForFunction(() => Array.from(document.scripts).some(s => s.src.includes('native-dashboards.js')));
+        // Isolated plugin-originated grid item in the real page: no edits to the saved dashboard.
+        await page.evaluate(() => {
+            const item = document.createElement('div');
+            item.className='grid-stack-item';
+            item.setAttribute('gs-id','advdash_ci_resize');
+            item.innerHTML='<div class="g-chart"><span class="main-label">CI chart</span><div class="chart" style="width:240px;height:150px;flex:none"></div></div>';
+            document.querySelector('.dashboard').appendChild(item);
+            const chart = item.querySelector('.chart');
+            const instance = window.echarts.init(chart);
+            instance.setOption({xAxis:{type:'value'},yAxis:{type:'category',data:['CI test PC'],axisLabel:{rotate:30}},series:[{type:'bar',data:[8],label:{show:true}}]});
+        });
+        await page.waitForFunction(() => {
+            const el=document.querySelector('[gs-id="advdash_ci_resize"] .chart');
+            const chart=window.echarts.getInstanceByDom(el);
+            return chart?.getOption().yAxis[0].axisLabel.rotate===0 && chart.getOption().series[0].label.show===false;
+        });
+        await page.evaluate(() => {
+            const el=document.querySelector('[gs-id="advdash_ci_resize"] .chart');
+            el.style.width='480px'; el.style.height='260px';
+        });
+        await page.waitForFunction(() => {
+            const el=document.querySelector('[gs-id="advdash_ci_resize"] .chart');
+            const chart=window.echarts.getInstanceByDom(el);
+            return chart?.getWidth()===el.clientWidth && chart.getHeight()===el.clientHeight && chart.getOption().series[0].label.show===true;
+        });
+        await page.evaluate(() => {
+            const el=document.querySelector('[gs-id="advdash_ci_resize"]');
+            window.echarts.getInstanceByDom(el.querySelector('.chart')).dispose(); el.remove();
+        });
+        await page.goto(base + manage, {waitUntil:'domcontentloaded'});
         const definition = JSON.stringify({format:'advdash/1',name:'CI portable',cards:[{title:'CI computer total',type:'bignumber',sql:'SELECT COUNT(*) AS total FROM glpi_computers'}]});
         await page.locator('textarea[name=definition]').fill('not-json');
         await page.locator('button[value=import]').click();
