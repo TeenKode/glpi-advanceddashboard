@@ -113,15 +113,12 @@ jobs:
         run: |
           docker exec -i glpi-ci-db mariadb -uroot -ptest-only-root-password <<'SQL'
           INSERT INTO glpi_ci.glpi_computers (name,entities_id) VALUES ('CI test PC',0),('<img src=x onerror=window.__advdashXss=1>',0);
-          CREATE DATABASE advdash_reporting;
-          CREATE USER 'advdash_reader'@'localhost' IDENTIFIED BY 'test-only-ci-password';
-          CREATE USER 'advdash_definer'@'localhost' IDENTIFIED BY 'test-only-definer-password';
-          GRANT SELECT (id,name) ON glpi_ci.glpi_computers TO 'advdash_definer'@'localhost';
-          CREATE DEFINER='advdash_definer'@'localhost' SQL SECURITY DEFINER VIEW advdash_reporting.glpi_report_computers AS SELECT id,name FROM glpi_ci.glpi_computers;
-          GRANT SELECT ON advdash_reporting.glpi_report_computers TO 'advdash_reader'@'localhost';
           SQL
+          sed -e 's/ON glpi\./ON glpi_ci./g' -e 's/FROM glpi\./FROM glpi_ci./g' -e 's/JOIN glpi\./JOIN glpi_ci./g' \
+            -e 's/REPLACE_READER_PASSWORD/test-only-ci-password/g' -e 's/REPLACE_DEFINER_PASSWORD/test-only-definer-password/g' \
+            docs/provision-reporting.sql | docker exec -i glpi-ci-db mariadb -uroot -ptest-only-root-password
           umask 077
-          printf '{"socket":"%s/glpi-socket/mysqld.sock","database":"advdash_reporting","username":"advdash_reader","password":"test-only-ci-password","tables":["glpi_report_computers"]}\n' "$RUNNER_TEMP" > "$RUNNER_TEMP/glpi/config/advanceddashboard-reporting.json"
+          printf '{"socket":"%s/glpi-socket/mysqld.sock","database":"advdash_reporting","username":"advdash_reader","password":"test-only-ci-password","tables":["glpi_report_computers","glpi_report_disks","glpi_report_printer_counters","glpi_report_tickets"]}\n' "$RUNNER_TEMP" > "$RUNNER_TEMP/glpi/config/advanceddashboard-reporting.json"
       - name: Browser security and preview smoke tests
         run: |
           npm install --no-save --no-package-lock playwright

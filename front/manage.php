@@ -35,9 +35,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $json = $_POST['definition'] ?? null;
             if (!is_string($json)) { throw new RuntimeException($t('Invalid dashboard JSON.')); }
             $id = PortableDashboard::import($json);
-            return new Symfony\Component\HttpFoundation\RedirectResponse(Dashboard::getViewURL($id),303);
+            return new Symfony\Component\HttpFoundation\RedirectResponse(Dashboard::getFormURLWithID($id),303);
         } elseif ($action === 'export') {
-            $json = PortableDashboard::export((int) ($_POST['dashboard_id'] ?? 0));
+            $rawId = $_POST['dashboard_id'] ?? '';
+            if (!is_string($rawId) || !ctype_digit($rawId)) { throw new RuntimeException($t('Invalid dashboard JSON.')); }
+            $json = PortableDashboard::export((int) $rawId);
             return new Response($json,200,['Content-Type'=>'application/json; charset=UTF-8',
                 'Content-Disposition'=>'attachment; filename="advdash-dashboard.json"','Cache-Control'=>'no-store']);
         } else {

@@ -99,3 +99,5 @@ suivant celles du cœur.
 ## Licence
 
 GNU GPL v2 ou ultérieure (GPLv2+). Voir [`LICENSE`](LICENSE).
+
+For a fresh database setup, [docs/provision-reporting.sql](docs/provision-reporting.sql) provisions all four reporting views needed for the five templates. Replace the schema name and both password placeholders before executing as DBA.

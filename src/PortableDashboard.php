@@ -102,7 +102,6 @@ final class PortableDashboard
         $data = self::decode($json);
         // Ensure actual reporting grants are valid before creating reports.
         ReportingConnection::connection();
-        $now = date('Y-m-d H:i:s');
         $DB->beginTransaction();
         try {
             $dashboard = new Dashboard();

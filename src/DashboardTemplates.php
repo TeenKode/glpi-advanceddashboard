@@ -12,7 +12,7 @@ final class DashboardTemplates
         return [
             'disks' => ['name'=>$t('Disk space (C: heuristic)'), 'views'=>['glpi_report_disks'], 'cards'=>[
                 $card($t('Computers with less than 10% free'), 'bignumber', "SELECT COUNT(DISTINCT computer_id) AS computers FROM glpi_report_disks WHERE $c AND free_pct < 10"),
-                $card($t('Disk space distribution'), 'donut', "SELECT CASE WHEN free_pct < 5 THEN '<5%' WHEN free_pct < 10 THEN '5-10%' WHEN free_pct < 20 THEN '10-20%' ELSE '20%+' END AS status, COUNT(*) AS volumes FROM glpi_report_disks WHERE $c GROUP BY status"),
+                $card($t('Disk space distribution'), 'donut', "SELECT CASE WHEN free_pct < 5 THEN '0-5%' WHEN free_pct < 10 THEN '5-10%' WHEN free_pct < 20 THEN '10-20%' ELSE '20%+' END AS status, COUNT(*) AS volumes FROM glpi_report_disks WHERE $c GROUP BY status"),
                 $card($t('Disks with less than 10 GiB free'), 'table', "SELECT computer_name,ROUND(free_mib/1024,2) AS free_gib,free_pct,last_inventory_update FROM glpi_report_disks WHERE $c AND free_mib < 10240 ORDER BY free_mib",12,6),
             ]],
             'computers' => ['name'=>$t('Computer inventory'), 'views'=>['glpi_report_computers'], 'cards'=>[

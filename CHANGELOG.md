@@ -4,6 +4,7 @@
 - Five built-in dashboard templates: disks, computers, inventory freshness, printer counters, tickets.
 - Versioned JSON import/export; imports create copies and validate definitions transactionally.
 - Preserve 1.0.1 security boundaries and fail-closed grant checks.
+- Add Russian setup translations, DBA provisioning SQL and browser-level template and import/export regression tests.
 
 ## [1.0.1]
 
