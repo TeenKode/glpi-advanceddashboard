@@ -11,6 +11,7 @@ jobs:
           php --version
           find . -name '*.php' -print0 | xargs -0 -n1 php -l
           php tests/security.php
+          php tests/disks.php
           node --check public/js/advdash.js
           command -v msgfmt >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y gettext)
           msgfmt --check --check-format -o /tmp/ru_RU.mo locales/ru_RU.po
@@ -59,6 +60,7 @@ jobs:
           export ADVDASH_TEST_SOCKET="$RUNNER_TEMP/advdash-socket/mysqld.sock"
           php tests/database.php
           ADVDASH_TEST_BAD=1 php tests/database.php
+          php tests/disk-database.php
       - name: Remove isolated database
         if: always()
         run: docker rm -f advdash-db || true
@@ -114,8 +116,10 @@ jobs:
           docker exec -i glpi-ci-db mariadb -uroot -ptest-only-root-password <<'SQL'
           INSERT INTO glpi_ci.glpi_computers (name,entities_id) VALUES ('CI test PC',0),('<img src=x onerror=window.__advdashXss=1>',0);
           UPDATE glpi_ci.glpi_computers SET last_inventory_update=NOW() WHERE name='CI test PC';
-          INSERT INTO glpi_ci.glpi_items_disks (itemtype,items_id,mountpoint,totalsize,freesize)
-            SELECT 'Computer',id,'C:',102400,2048 FROM glpi_ci.glpi_computers WHERE name='CI test PC';
+          INSERT INTO glpi_ci.glpi_items_disks (itemtype,items_id,mountpoint,totalsize,freesize,is_dynamic)
+            SELECT 'Computer',id,'C:',102400,2048,1 FROM glpi_ci.glpi_computers WHERE name='CI test PC';
+          INSERT INTO glpi_ci.glpi_plugin_advanceddashboard_diskhistories (disk_id,computer_id,inventory_at,total_mib,free_mib)
+            SELECT d.id,c.id,c.last_inventory_update,d.totalsize,d.freesize FROM glpi_ci.glpi_items_disks d JOIN glpi_ci.glpi_computers c ON c.id=d.items_id WHERE c.name='CI test PC';
           INSERT INTO glpi_ci.glpi_printers (name) VALUES ('CI printer');
           SET @printer=LAST_INSERT_ID();
           INSERT INTO glpi_ci.glpi_printerlogs (itemtype,items_id,date,total_pages) VALUES
@@ -175,14 +179,14 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
-      - name: Build and publish version 1.1.1
+      - name: Build and publish version 1.2.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           VERSION=$(sed -n "s/^define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '\\(.*\\)');/\\1/p" setup.php)
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          if [[ "$VERSION" != '1.1.1' ]]; then exit 0; fi
+          if [[ "$VERSION" != '1.2.0' ]]; then exit 0; fi
           if gh release view "$VERSION" >/dev/null 2>&1; then
             echo "Release already published; refusing to replace it."
             exit 0

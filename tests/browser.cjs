@@ -67,6 +67,13 @@ async function post(page, fields) {
         await page.locator('#advdash-preview-result table').waitFor();
         assert.equal(await page.locator('#advdash-preview-result tbody tr').count(), 2);
         assert.equal(await page.evaluate(() => window.__advdashXss), undefined);
+        await page.goto(base + '/plugins/advanceddashboard/front/disks.php', { waitUntil: 'domcontentloaded' });
+        assert.ok(await page.getByRole('heading', {name:'Мониторинг дисков'}).count());
+        assert.match(await page.locator('.container-xl').last().innerText(), /98%/, 'disk monitoring should show 98% occupancy');
+        assert.ok(await page.getByRole('link', {name:'CI test PC',exact:true}).count(), await page.locator('body').innerText());
+        await page.getByRole('link', {name:'CI test PC',exact:true}).first().click();
+        await page.getByRole('img',{name:'История заполненности диска'}).waitFor();
+        assert.ok(await page.getByRole('link',{name:'365 дн.',exact:true}).count());
         const manage = '/plugins/advanceddashboard/front/manage.php';
         await page.goto(base + manage, { waitUntil: 'domcontentloaded' });
         assert.ok(await page.locator('#advdash-connection-status').textContent());

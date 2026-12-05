@@ -52,6 +52,9 @@ if (\GlpiPlugin\Advanceddashboard\Access::edit()) {
         . htmlescape(__('Dashboard setup', 'advanceddashboard')) . '</a></div>';
 }
 
+if (\GlpiPlugin\Advanceddashboard\Access::read()) {
+    echo '<div class="mb-3"><a class="btn btn-outline-primary" href="disks.php">Мониторинг дисков</a></div>';
+}
 Search::show(Dashboard::class);
 
 Html::footer();
