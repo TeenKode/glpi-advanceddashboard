@@ -1,3 +1,7 @@
+# Version 1.1.1 — direct reporting
+
+For new setups use `docs/provision-reporting.sql`: creates only a restricted MariaDB login and column-level grants on five existing GLPI tables. No new schema or views, no changes to core table structures. The plugin still needs its own three ordinary GLPI plugin tables. Configure the reader and the five table names in Dashboard setup. Existing view-based setups remain supported; saved custom SQL referencing old views must be adapted if switching modes.
+
 # Version 1.1.0
 
 Open Tools → Advanced Dashboards → Dashboard setup. First provision the restricted database account and views using [SECURITY-SETUP.md](SECURITY-SETUP.md). Test and save the connection, then create a template or import/export JSON. The web service must be able to write the protected GLPI config directory to save settings; otherwise provision the JSON file offline. No privileged database account is ever accepted.

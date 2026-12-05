@@ -35,7 +35,7 @@ async function post(page, fields) {
         await page.goto(base + sourceForm, { waitUntil: 'domcontentloaded' });
         const token = await page.locator('input[name=advdash_csrf]').first().getAttribute('value');
         assert.ok(token && token.length === 64, 'administrator can open source form');
-        const query = 'SELECT name,id FROM glpi_report_computers ORDER BY id';
+        const query = 'SELECT name,id FROM glpi_computers ORDER BY id';
         const noToken = await post(page, { action: 'preview_source', source_type: 'sql', query });
         assert.notEqual(noToken.result?.ok, true, 'missing CSRF token cannot execute SQL');
         const invalidToken = await post(page, { action: 'preview_source', source_type: 'sql', query, advdash_csrf: 'bad' });
@@ -46,7 +46,9 @@ async function post(page, fields) {
         assert.ok(good.result.table_html.includes('&lt;img'));
         assert.ok(!good.result.chart_html.includes('<img src=x onerror='));
         const denied = await post(page, { action: 'preview_source', source_type: 'sql', query: 'SELECT id FROM glpi_ci.glpi_users', advdash_csrf: token });
-        assert.notEqual(denied.result?.ok, true, 'main DB is inaccessible');
+        assert.notEqual(denied.result?.ok, true, 'user table is inaccessible');
+        const deniedColumn = await post(page, {action:'preview_source',source_type:'sql',query:'SELECT serial FROM glpi_computers',advdash_csrf:token});
+        assert.notEqual(deniedColumn.result?.ok,true,'unapproved column inaccessible');
         // Use the real UI button as well: verifies token propagation and rendering.
         await page.evaluate(() => {
             const select = document.querySelector('select[name=source_type]');
@@ -91,11 +93,11 @@ async function post(page, fields) {
             }
             await page.goto(base + manage, {waitUntil:'domcontentloaded'});
         }
-        const definition = JSON.stringify({format:'advdash/1',name:'CI portable',cards:[{title:'CI computer total',type:'bignumber',sql:'SELECT COUNT(*) AS total FROM glpi_report_computers'}]});
+        const definition = JSON.stringify({format:'advdash/1',name:'CI portable',cards:[{title:'CI computer total',type:'bignumber',sql:'SELECT COUNT(*) AS total FROM glpi_computers'}]});
         await page.locator('textarea[name=definition]').fill('not-json');
         await page.locator('button[value=import]').click();
         await page.locator('#advdash-manage-result.alert-danger').waitFor();
-        const badDefinition = JSON.stringify({format:'advdash/1',name:'CI rejected',cards:[{title:'bad query',type:'table',sql:'DELETE FROM glpi_report_computers'}]});
+        const badDefinition = JSON.stringify({format:'advdash/1',name:'CI rejected',cards:[{title:'bad query',type:'table',sql:'DELETE FROM glpi_computers'}]});
         await page.locator('textarea[name=definition]').fill(badDefinition);
         await page.locator('button[value=import]').click();
         await page.locator('#advdash-manage-result.alert-danger').waitFor();
@@ -112,7 +114,7 @@ async function post(page, fields) {
         for await (const chunk of stream) chunks.push(chunk);
         const exported = JSON.parse(Buffer.concat(chunks).toString('utf8'));
         assert.equal(exported.name,'CI portable');
-        assert.equal(exported.cards[0].sql,'SELECT COUNT(*) AS total FROM glpi_report_computers');
+        assert.equal(exported.cards[0].sql,'SELECT COUNT(*) AS total FROM glpi_computers');
         assert.ok(!JSON.stringify(exported).includes('test-only-ci-password'));
         await page.close();
 

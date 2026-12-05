@@ -675,3 +675,12 @@ msgstr ""
 
 msgid "An unexpected error occurred."
 msgstr ""
+
+msgid "Create the restricted database account first. Use column-level SELECT grants for direct access, or approved legacy views. Never use the main GLPI database account."
+msgstr ""
+
+msgid "Approved tables or views (comma separated)"
+msgstr ""
+
+msgid "Templates create a new dashboard. Required table or view grants must exist first."
+msgstr ""

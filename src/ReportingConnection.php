@@ -120,8 +120,8 @@ final class ReportingConnection
             unset($c['password']);
             return $c;
         } catch (RuntimeException) {
-            return ['socket' => '/run/mysqld/mysqld.sock', 'database' => 'advdash_reporting',
-                'username' => 'advdash_reader', 'tables' => []];
+            return ['socket' => '/run/mysqld/mysqld.sock', 'database' => 'glpi',
+                'username' => 'advdash_direct', 'tables' => array_keys(DirectPolicy::COLUMNS)];
         }
     }
 
@@ -175,6 +175,10 @@ final class ReportingConnection
     /** Refuse accidentally privileged accounts, roles, and base-table grants. */
     private static function validateGrants(PDO $pdo, array $config): void
     {
+        $direct = DirectPolicy::isDirect($config['tables']);
+        if ($direct && array_diff($config['tables'], array_keys(DirectPolicy::COLUMNS))) {
+            throw new RuntimeException(__('Reporting account has privileges outside approved views.', 'advanceddashboard'));
+        }
         $allowed = array_fill_keys($config['tables'], false);
         $stmt = $pdo->query('SHOW GRANTS FOR CURRENT_USER');
         try {
@@ -189,11 +193,27 @@ final class ReportingConnection
             if (preg_match('/^GRANT USAGE ON \*\.\* TO /i', $grant)) {
                 continue;
             }
-            if (!preg_match('/^GRANT SELECT ON \x60([a-zA-Z0-9_]+)\x60\.\x60([a-zA-Z0-9_]+)\x60 TO /i', $grant, $m)
-                || $m[1] !== $config['database'] || !array_key_exists($m[2], $allowed)) {
-                throw new RuntimeException(__('Reporting account has privileges outside approved views.', 'advanceddashboard'));
+            if ($direct) {
+                // SHOW GRANTS emits one SELECT column-list grant per table.
+                if (!preg_match('/^GRANT SELECT\s*\(([^()]+)\)\s+ON \x60([a-zA-Z0-9_]+)\x60\.\x60([a-zA-Z0-9_]+)\x60 TO /i', $grant, $m)
+                    || $m[2] !== $config['database'] || !array_key_exists($m[3], $allowed)) {
+                    throw new RuntimeException(__('Reporting account has privileges outside approved views.', 'advanceddashboard'));
+                }
+                $columns = array_map(static fn($s) => trim(trim($s), "\x60"), explode(',', $m[1]));
+                $expected = DirectPolicy::COLUMNS[$m[3]];
+                sort($columns);
+                sort($expected);
+                if ($columns !== $expected || $allowed[$m[3]]) {
+                    throw new RuntimeException(__('Reporting account has privileges outside approved views.', 'advanceddashboard'));
+                }
+                $allowed[$m[3]] = true;
+            } else {
+                if (!preg_match('/^GRANT SELECT ON \x60([a-zA-Z0-9_]+)\x60\.\x60([a-zA-Z0-9_]+)\x60 TO /i', $grant, $m)
+                    || $m[1] !== $config['database'] || !array_key_exists($m[2], $allowed)) {
+                    throw new RuntimeException(__('Reporting account has privileges outside approved views.', 'advanceddashboard'));
+                }
+                $allowed[$m[2]] = true;
             }
-            $allowed[$m[2]] = true;
         }
         foreach ($allowed as $table => $granted) {
             if (!$granted) {
@@ -204,7 +224,7 @@ final class ReportingConnection
             );
             try {
                 $stmt->execute([$table]);
-                if ($stmt->fetchColumn() !== 'VIEW') {
+                if ($stmt->fetchColumn() !== ($direct ? 'BASE TABLE' : 'VIEW')) {
                     throw new RuntimeException(__('Only approved reporting views are allowed.', 'advanceddashboard'));
                 }
             } finally {
@@ -229,7 +249,11 @@ final class ReportingConnection
         );
         try {
             $stmt->execute([$table]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            if (isset(DirectPolicy::COLUMNS[$table])) {
+                $rows = array_values(array_filter($rows, static fn($row) => in_array($row['COLUMN_NAME'], DirectPolicy::COLUMNS[$table], true)));
+            }
+            return $rows;
         } finally {
             $stmt->closeCursor();
         }
