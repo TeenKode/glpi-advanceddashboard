@@ -1,3 +1,8 @@
+## [1.3.1]
+
+- Fix legacy disk ranking selection with GLPI's opposite first/last-N truncation rules for flat and multi-series bar charts.
+- Display the least free space first in horizontal disk charts; preserve existing card IDs and settings.
+
 ## [1.3.0]
 
 - Built-in inventory, computer-state, printer-counter and ticket cards with explicit units and suitable widget choices; template-source compatibility.

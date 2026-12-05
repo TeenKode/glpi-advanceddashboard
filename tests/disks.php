@@ -29,3 +29,14 @@ check(!P::service(['mountpoint'=>'D:','total_mib'=>102400]));
 check(P::level(['total_mib'=>10000,'free_mib'=>500],$policy)===95);
 check(P::excluded(['disk_id'=>4,'mountpoint'=>'D:','total_mib'=>10000],array_replace($policy,['excluded'=>[4]])));
 try { P::validate(['warning'=>95,'high'=>90]); check(false); } catch (InvalidArgumentException) {}
+
+define('GLPI_ROOT',__DIR__);
+require __DIR__.'/../src/SourceProvider.php';
+$columns=['computer_name','free_gib','free_pct','last_inventory_update'];
+$rows=[];
+foreach ([9.95,0.08,9.89,1,2,3,4,5,6,7,8,9] as $n) $rows[]=['PC-'.$n,$n,10,'2026-12-06'];
+$flat=\GlpiPlugin\Advanceddashboard\SourceProvider::sortDiskRanking($columns,$rows,'flat');
+$multi=\GlpiPlugin\Advanceddashboard\SourceProvider::sortDiskRanking($columns,$rows,'series');
+check(array_column(array_slice($flat,0,10),1)===[0.08,1,2,3,4,5,6,7,8,9]);
+check(array_column(array_slice($multi,-10),1)===[9,8,7,6,5,4,3,2,1,0.08]);
+echo "Disk ranking limit regression passed\n";
