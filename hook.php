@@ -203,7 +203,7 @@ function plugin_advanceddashboard_dashboard_cards($parm = null)
         $provider = SourceProvider::class . '::provide';
 
         $iterator = $DB->request([
-            'SELECT' => ['id', 'name'],
+            'SELECT' => ['id', 'name', 'query'],
             'FROM'   => Source::getTable(),
             'WHERE'  => [
                 'is_active'  => 1,
@@ -215,7 +215,7 @@ function plugin_advanceddashboard_dashboard_cards($parm = null)
             $own_cards['advdash_source_' . $row['id']] = [
                 'label'      => $row['name'],
                 'group'      => $group,
-                'widgettype' => [
+                'widgettype' => SourceProvider::suggestedWidgets((string)$row['query'],false) ?? [
                     'bigNumber', 'multipleNumber', 'summaryNumbers',
                     'pie', 'donut', 'halfpie', 'halfdonut',
                     'bar', 'hbar', 'line', 'area',
@@ -230,7 +230,7 @@ function plugin_advanceddashboard_dashboard_cards($parm = null)
                     $row['name']
                 ),
                 'group'      => $group,
-                'widgettype' => [
+                'widgettype' => SourceProvider::suggestedWidgets((string)$row['query'],true) ?? [
                     'bars', 'hBars', 'stackedbars', 'stackedHBars',
                     'lines', 'areas',
                 ],

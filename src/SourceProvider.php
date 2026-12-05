@@ -56,6 +56,19 @@ class SourceProvider
      *
      * @return array Data in the format expected by the core widgets.
      */
+    public static function suggestedWidgets(string $sql,bool $multi): ?array
+    {
+        $sql=strtolower($sql);
+        // Match only the generated template's terminal SELECT projection.
+        if (str_contains($sql,'select computer_name,round(free_mib/1024,2) as free_gib,free_pct,last_inventory_update')) return $multi?['hBars']:['hbar','multipleNumber'];
+        if (str_contains($sql,'select name,last_inventory_update from glpi_report_computers')) return $multi?['hBars']:['multipleNumber'];
+        if (str_contains($sql,'select count(*) as computers from glpi_report_computers') || str_contains($sql,'select count(distinct computer_id) as computers from glpi_report_disks')) return $multi?['bars']:['bigNumber'];
+        if (str_contains($sql,'as status, count(*) as volumes') || str_contains($sql,'as status,count(*) as tickets') || str_contains($sql,'as entity,count(*) as computers') || str_contains($sql,'as status,count(*) as computers')) return $multi?['hBars']:['donut','hbar','multipleNumber'];
+        if (str_contains($sql,'as observed_pages')) return $multi?['hBars']:['hbar','multipleNumber'];
+        if (str_contains($sql,'select date(date_creation) as day,count(*) as tickets')) return $multi?['lines','bars']:['line','bar'];
+        return null;
+    }
+
     public static function provide($source_id = null, $mode = 'flat', array $params = []): array
     {
         $mode  = in_array((string) $mode, ['flat', 'series'], true) ? (string) $mode : 'flat';
@@ -87,9 +100,28 @@ class SourceProvider
         // An old multi-series card comparing GiB and percentages must not
         // plot them on the same numeric axis.
         $options = [];
+        $sql=$source->getSql();
         if (in_array('free_gib',$data['columns'],true) && in_array('free_pct',$data['columns'],true)) {
             $options=['label_col'=>'computer_name','value_cols'=>['free_gib']];
             $label='Свободное место системных дисков, ГиБ';
+        }
+        if (str_contains(strtolower($sql),'select name,last_inventory_update from glpi_report_computers')) {
+            $label='Компьютеры без свежей инвентаризации (дней, -1 — нет данных)';
+            $data['columns']=['name','days'];
+            $data['rows']=array_map(static fn($r)=>[$r[0],($at=strtotime((string)$r[1]))===false?-1:max(0,(int)floor((time()-$at)/86400))],$data['rows']);
+            $options=['label_col'=>'name','value_cols'=>['days']];
+        }
+        // Translate foreign-key categories for the stock template sources,
+        // never for arbitrary user SQL with unrelated semantics.
+        if (str_contains(strtolower($sql),'as entity,count(*) as computers') || str_contains(strtolower($sql),'as status,count(*) as computers') || str_contains(strtolower($sql),'as status,count(*) as tickets')) {
+            $type=str_contains(strtolower($sql),'as entity,count(*) as computers')?'Entity':(str_contains(strtolower($sql),'as status,count(*) as tickets')?'Ticket':'State');
+            foreach($data['rows'] as &$row) {
+                $id=(int)$row[0];
+                if($type==='Ticket') $row[0]=\Ticket::getStatus($id);
+                else $row[0]=$id===0?'Не указано':(\Dropdown::getDropdownName($type::getTable(),$id)?:'#'.$id);
+            }
+            unset($row);
+            $options=['label_col'=>$data['columns'][0],'value_cols'=>[$data['columns'][1]]];
         }
         $built = Card::buildWidgetData(
             $data['columns'],
@@ -105,7 +137,7 @@ class SourceProvider
             'label' => SafeDisplay::chartText($label),
             'data'  => $built['data'],
         ];
-        if ($mode === 'series' && isset($options['value_cols'])) {
+        if ($mode === 'series' && ($options['value_cols']??[])===['free_gib']) {
             foreach ($out['data']['series'] as &$series) $series['name']='Свободно, ГиБ';
             unset($series);
         }

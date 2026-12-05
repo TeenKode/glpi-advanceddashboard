@@ -117,6 +117,11 @@ async function post(page, fields) {
         await page.goto(base + '/front/dashboard_assets.php', {waitUntil:'domcontentloaded'});
         await page.waitForFunction(() => window.echarts && window.GLPI?.Dashboard?.getActiveDashboard?.(),{},{timeout:30000});
         await page.waitForFunction(() => Array.from(document.scripts).some(s => s.src.includes('native-dashboards.js')));
+        await page.waitForFunction(() => window.GLPI.Dashboard.getActiveDashboard()?.all_cards?.advdash_builtin_critical);
+        const catalog=await page.evaluate(()=>window.GLPI.Dashboard.getActiveDashboard().all_cards);
+        assert.deepEqual(catalog.advdash_builtin_critical.widgettype,['bigNumber']);
+        assert.deepEqual(catalog.advdash_builtin_ranking.widgettype,['hbar','multipleNumber']);
+        assert.ok(catalog.advdash_builtin_printers && catalog.advdash_builtin_ticket_days);
         // Isolated plugin-originated grid item in the real page: no edits to the saved dashboard.
         await page.evaluate(() => {
             const item = document.createElement('div');
