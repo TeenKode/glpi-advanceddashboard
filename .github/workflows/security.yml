@@ -62,3 +62,51 @@ jobs:
       - name: Remove isolated database
         if: always()
         run: docker rm -f advdash-db || true
+
+  glpi-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, mysqli, pdo_mysql, simplexml, zip, bz2
+          coverage: none
+      - name: Start clean GLPI database
+        run: |
+          docker run --name glpi-ci-db -d \
+            -e MARIADB_ROOT_PASSWORD=test-only-root-password \
+            -e MARIADB_DATABASE=glpi_ci \
+            -e MARIADB_USER=glpi_ci \
+            -e MARIADB_PASSWORD=test-only-glpi-password \
+            -p 127.0.0.1:3307:3306 mariadb:11.4
+          for i in $(seq 1 60); do
+            if docker exec glpi-ci-db mariadb -h127.0.0.1 -uroot -ptest-only-root-password -e 'SELECT 1' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs glpi-ci-db
+          exit 1
+      - name: Install GLPI 12.0.3 and plugin
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/glpi-project/glpi/releases/download/12.0.3/glpi-12.0.3.tgz \
+            -o "$RUNNER_TEMP/glpi.tgz"
+          tar -xzf "$RUNNER_TEMP/glpi.tgz" -C "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/glpi/plugins/advanceddashboard"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/glpi/plugins/advanceddashboard"
+          cd "$RUNNER_TEMP/glpi"
+          php bin/console db:install --no-interaction --db-host=127.0.0.1 --db-port=3307 --db-name=glpi_ci --db-user=glpi_ci --db-password=test-only-glpi-password
+          php bin/console plugin:install --no-interaction --username=glpi advanceddashboard
+          php bin/console plugin:activate --no-interaction advanceddashboard
+          php bin/console plugin:list --no-interaction
+      - name: Verify installed plugin schema and no unrestricted demo sources
+        run: |
+          docker exec glpi-ci-db mariadb -N -B -uroot -ptest-only-root-password glpi_ci \
+            -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='glpi_ci' AND TABLE_NAME IN ('glpi_plugin_advanceddashboard_sources','glpi_plugin_advanceddashboard_cards','glpi_plugin_advanceddashboard_dashboards')" | grep -qx 3
+          docker exec glpi-ci-db mariadb -N -B -uroot -ptest-only-root-password glpi_ci \
+            -e "SELECT COUNT(*) FROM glpi_plugin_advanceddashboard_sources" | grep -qx 0
+      - name: Remove test database
+        if: always()
+        run: docker rm -f glpi-ci-db || true

@@ -362,7 +362,7 @@ class Card extends CommonDBTM
             $clean['content'] = substr(trim((string) $opt['content']), 0, 20000);
         }
 
-        return json_encode($clean, JSON_UNESCAPED_UNICODE);
+        return json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
     }
 
     public function rawSearchOptions()

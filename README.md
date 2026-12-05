@@ -1,6 +1,6 @@
 # Security hardening (TeenKode fork)
 
-**Do not install on production until staging tests pass.** Version 1.0.1 changes database setup: reports are disabled until a separate reporting database account is configured. See [SECURITY-SETUP.md](SECURITY-SETUP.md). Only authenticated administrators with configuration UPDATE rights, the root entity selected, access to every entity, and explicit plugin rights can use global dashboards. Entity-scoped dashboards are not supported yet. Do not grant the reporting account access to the primary GLPI database.
+**Do not install on production until staging tests pass.** [Готовые примеры отчётов](docs/REPORT-TEMPLATES.md). Version 1.0.1 changes database setup: reports are disabled until a separate reporting database account is configured. See [SECURITY-SETUP.md](SECURITY-SETUP.md). Only authenticated administrators with configuration UPDATE rights, the root entity selected, access to every entity, and explicit plugin rights can use global dashboards. Entity-scoped dashboards are not supported yet. Do not grant the reporting account access to the primary GLPI database.
 
 # Advanced Dashboards
 
@@ -60,9 +60,7 @@ suivant celles du cœur.
    extrayez-le dans le répertoire `plugins/` de GLPI (cela crée
    `plugins/advanceddashboard`) ;
 2. Admin > Général > Plugins : installer puis activer « Advanced Dashboards » ;
-3. Deux objets de démonstration sont créés à l'installation : une source
-   « Tickets par statut » (éditeur visuel), une source temporelle et un tableau
-   de bord d'exemple avec trois cartes. Supprimez-les une fois pris en main.
+3. Configurez la connexion de reporting et les vues autorisées (voir SECURITY-SETUP.md). Aucune source de démonstration n'est créée automatiquement.
 
 ## Utilisation rapide
 

@@ -7,6 +7,8 @@
 - Refuse excessive reporting grants and validate chart URLs and stored options.
 - Add database isolation integration checks against MariaDB 11.4 in CI.
 - Add Russian localization including new security messages.
+- Stop seeding unrestricted demo queries; provide reporting-view examples for disk and printer statistics.
+- Add actual GLPI 12.0.3 installation and activation checks.
 
 # Changelog
 

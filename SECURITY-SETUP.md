@@ -57,3 +57,5 @@ migration of old queries to reporting views is performed.
 The reporting connection validates SHOW GRANTS and refuses accounts with roles, database-wide or global SELECT, additional grants, grant/admin options, or access to base tables. Each configured name must correspond to an actual view and an individual SELECT grant. Chart labels neutralize HTML delimiters and links are limited to same-origin root-relative paths. Full browser-level XSS/CSRF testing remains a release requirement.
 
 The CI suite starts an isolated MariaDB 11.4 container with synthetic data to exercise both valid and excessive grants, metadata restrictions, write denial and result limits. This does not substitute for testing the full GLPI application.
+
+Fresh installations no longer create demo sources. Existing source definitions are left untouched on upgrade and must be adjusted to approved reporting views. See [report templates](docs/REPORT-TEMPLATES.md).
