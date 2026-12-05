@@ -1,3 +1,10 @@
+## [1.3.2]
+
+- Restore native disk template click-through to computers, including multi-series bar charts. Resolve duplicate names via a filtered list instead of guessing.
+- Link printer ranking, ticket status, disk counts and stale inventory to their corresponding objects or lists.
+- Preserve safe same-origin explicit URL columns in native charts and non-pivot multi-series data.
+- Wait for the actual rendered test row before asserting on the monitoring page.
+
 ## [1.3.1]
 
 - Fix legacy disk ranking selection with GLPI's opposite first/last-N truncation rules for flat and multi-series bar charts.

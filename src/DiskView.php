@@ -81,7 +81,7 @@ final class DiskView
             'size'=>in_array($size,[25,50,100,200],true)?$size:50,
             'page'=>max(1,(int)$str('page','1')),
             'show_excluded'=>$str('show_excluded','0')==='1',
-            'unit'=>$str('unit','pct')==='gib'?'gib':'pct', 'refresh'=>$str('refresh','0')==='1'];
+            'low'=>$str('low','0')==='1', 'unit'=>$str('unit','pct')==='gib'?'gib':'pct', 'refresh'=>$str('refresh','0')==='1'];
     }
     private static function query(array $params): string
     {
@@ -97,6 +97,7 @@ final class DiskView
             && ($f['q']===''||mb_stripos($r['computer_name'].' '.$r['mountpoint'],$f['q'])!==false)));
         $filtered=array_values(array_filter($rows,static function($r)use($f,$p){
             $stale=DiskPolicy::stale($r);
+            if($f['low'] && ($stale || (int)$r['free_mib']>=10240)) return false;
             return match($f['severity']){
                 'all'=>true,'stale'=>$stale,'fresh'=>!$stale,
                 default=>!$stale&&DiskPolicy::level($r,$p)===(int)$f['severity']
@@ -134,9 +135,10 @@ final class DiskView
         // Explicitly showing excluded rows does not silently re-include them in alerts.
         $summary=DiskPolicy::summarize(array_values(array_filter($rows,static fn($r)=>!DiskPolicy::excluded($r,$p))),$p);
         $labels=DiskPolicy::labels($p);
-        $base=['computer'=>$computer,'disk'=>$disk,'days'=>$days,'system'=>(int)$system,'disk_entity'=>$entity]+array_replace($f,['show_excluded'=>(int)$f['show_excluded'],'refresh'=>(int)$f['refresh']]);
+        $base=['computer'=>$computer,'disk'=>$disk,'days'=>$days,'system'=>(int)$system,'disk_entity'=>$entity]+array_replace($f,['show_excluded'=>(int)$f['show_excluded'],'low'=>(int)$f['low'],'refresh'=>(int)$f['refresh']]);
         echo '<div class="container-xl"><h2>Мониторинг дисков</h2><p>Последняя инвентаризация GLPI. Системные разделы: предположительно C: и /. Данные старше 7 дней считаются устаревшими.</p>';
         if ($computer===0) {
+            if($f['low']) echo '<p>Свободно менее 10 ГиБ · <a href="'.self::e(self::query(array_replace($base,['low'=>0]))).'">Сбросить фильтр</a></p>';
             echo '<div class="mb-2"><a class="btn btn-sm btn-outline-secondary" href="'.self::e(self::query(array_replace($base,['refresh'=>(int)!$f['refresh']]))).'">Автообновление: '.($f['refresh']?'вкл.':'выкл.').'</a></div>';
             if($f['refresh']) echo '<span data-disk-refresh="60"></span>';
             $entities=[];
@@ -213,7 +215,7 @@ final class DiskView
             echo '</p>';
             foreach($rows as $r){
                 if($disk&&(int)$r['disk_id']!==$disk) continue;
-                echo '<section class="card p-3 mb-3"><h3>'.self::e($r['mountpoint']).'</h3><p>';
+                echo '<section class="card p-3 mb-3"><h3>'.self::e($r['mountpoint']).'</h3><p><a class="btn btn-sm btn-outline-secondary" href="'.self::e(Drilldown::object('computer',$computer)).'">Открыть компьютер в GLPI</a> ';
                 foreach([7,30,90,365] as $d) echo '<a class="btn btn-sm '.($d===$days?'btn-primary':'btn-outline-primary').'" href="'.self::e(self::query(array_replace($base,['disk'=>(int)$r['disk_id'],'days'=>$d]))).'">'.$d.' дн.</a> ';
                 echo '</p>';
                 self::chart(DiskHistory::history($computer,(int)$r['disk_id'],$days),$f['unit']);
@@ -225,7 +227,7 @@ final class DiskView
             foreach(['pct'=>'Проценты','gib'=>'ГиБ'] as $unit=>$label) echo '<a class="btn btn-sm '.($f['unit']===$unit?'btn-primary':'btn-outline-secondary').'" href="'.self::e(self::query(array_replace($base,['unit'=>$unit]))).'">'.$label.'</a> ';
             echo '</p>';
             self::chart(DiskHistory::daily(array_column($filtered,'disk_id'),$days),$f['unit'],true);
-            echo '</section><h3>Компьютеры без свежей инвентаризации</h3><div class="table-responsive"><table class="table"><thead><tr><th>Компьютер</th><th>Подразделение</th><th>Последняя инвентаризация</th></tr></thead><tbody>';
+            echo '</section><h3 id="stale-computers">Компьютеры без свежей инвентаризации</h3><div class="table-responsive"><table class="table"><thead><tr><th>Компьютер</th><th>Подразделение</th><th>Последняя инвентаризация</th></tr></thead><tbody>';
             $stale=array_filter(DiskHistory::staleComputers(),static fn($r)=>($entity<0||(int)$r['entities_id']===$entity)&&($f['q']===''||mb_stripos($r['name'],$f['q'])!==false));
             foreach(array_slice($stale,0,200) as $r) echo '<tr><td><a href="'.self::e(self::link((int)$r['id'])).'">'.self::e($r['name']).'</a></td><td>'.self::e($r['entity_name']).'</td><td>'.self::e($r['last_inventory_update']?:'Нет данных').'</td></tr>';
             echo '</tbody></table></div>';

@@ -135,6 +135,19 @@ class SourceProvider
             unset($row);
             $options=['label_col'=>$data['columns'][0],'value_cols'=>[$data['columns'][1]]];
         }
+        // Existing template rows can be linked without modifying their saved SQL.
+        $columns=$data['columns'];
+        $nameIndex=array_search('computer_name',$columns,true);
+        if ($nameIndex===false && str_contains(strtolower($sql),'select name,last_inventory_update from glpi_report_computers')) $nameIndex=array_search('name',$columns,true);
+        if ($nameIndex!==false && (str_contains(strtolower($sql),'from glpi_report_disks') || str_contains(strtolower($sql),'from glpi_report_computers'))) {
+            $links=Drilldown::computersByName(array_column($data['rows'],$nameIndex));
+            $data['columns'][]='__advdash_url';
+            foreach($data['rows'] as &$row) $row[]=$links[(string)$row[$nameIndex]]??'';
+            unset($row);
+            $options['url_col']='__advdash_url';
+        } elseif (in_array('url',$columns,true)) {
+            $options['url_col']='url';
+        }
         $built = Card::buildWidgetData(
             $data['columns'],
             $data['rows'],
