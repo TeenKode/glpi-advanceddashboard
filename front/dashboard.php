@@ -47,6 +47,11 @@ if (Dashboard::canCreate()) {
         . "<i class='ti ti-plus'></i> " . htmlescape(_x('button', 'Add')) . "</a></div>";
 }
 
+if (\GlpiPlugin\Advanceddashboard\Access::edit()) {
+    echo '<div class="mb-3"><a class="btn btn-outline-primary" href="manage.php">'
+        . htmlescape(__('Dashboard setup', 'advanceddashboard')) . '</a></div>';
+}
+
 Search::show(Dashboard::class);
 
 Html::footer();

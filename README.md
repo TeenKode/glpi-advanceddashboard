@@ -1,3 +1,7 @@
+# Version 1.1.0
+
+Open Tools → Advanced Dashboards → Dashboard setup. First provision the restricted database account and views using [SECURITY-SETUP.md](SECURITY-SETUP.md). Test and save the connection, then create a template or import/export JSON. The web service must be able to write the protected GLPI config directory to save settings; otherwise provision the JSON file offline. No privileged database account is ever accepted.
+
 # Security hardening (TeenKode fork)
 
 **Do not install on production until staging tests pass.** [Готовые примеры отчётов](docs/REPORT-TEMPLATES.md). Version 1.0.1 changes database setup: reports are disabled until a separate reporting database account is configured. See [SECURITY-SETUP.md](SECURITY-SETUP.md). Only authenticated administrators with configuration UPDATE rights, the root entity selected, access to every entity, and explicit plugin rights can use global dashboards. Entity-scoped dashboards are not supported yet. Do not grant the reporting account access to the primary GLPI database.

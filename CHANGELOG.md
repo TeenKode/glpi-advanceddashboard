@@ -1,3 +1,10 @@
+## [1.1.0]
+
+- Web setup wizard: test and save restricted reporting account, display health, manage approved views.
+- Five built-in dashboard templates: disks, computers, inventory freshness, printer counters, tickets.
+- Versioned JSON import/export; imports create copies and validate definitions transactionally.
+- Preserve 1.0.1 security boundaries and fail-closed grant checks.
+
 ## [1.0.1]
 
 - Isolate reporting SQL in a dedicated local read-only database connection; no privileged fallback.
