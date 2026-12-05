@@ -21,23 +21,23 @@ final class ReportingConnection
         }
         $path = GLPI_CONFIG_DIR . '/advanceddashboard-reporting.json';
         if (!is_file($path) || !is_readable($path)) {
-            throw new RuntimeException('Reporting connection is not configured.');
+            throw new RuntimeException(__('Reporting connection is not configured.', 'advanceddashboard'));
         }
         try {
             $c = json_decode((string) file_get_contents($path), true, 16, JSON_THROW_ON_ERROR);
         } catch (\Throwable) {
-            throw new RuntimeException('Invalid reporting configuration.');
+            throw new RuntimeException(__('Invalid reporting configuration.', 'advanceddashboard'));
         }
         if (!is_array($c) || !is_string($c['database'] ?? null)
             || !preg_match('/^[a-zA-Z0-9_]+$/D', $c['database'])
             || !is_string($c['username'] ?? null) || $c['username'] === ''
             || !is_string($c['password'] ?? null) || $c['password'] === ''
             || !is_array($c['tables'] ?? null) || !$c['tables']) {
-            throw new RuntimeException('Invalid reporting configuration.');
+            throw new RuntimeException(__('Invalid reporting configuration.', 'advanceddashboard'));
         }
         foreach ($c['tables'] as $table) {
             if (!is_string($table) || !preg_match('/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/D', $table)) {
-                throw new RuntimeException('Invalid reporting table allowlist.');
+                throw new RuntimeException(__('Invalid reporting table allowlist.', 'advanceddashboard'));
             }
         }
         return self::$config = $c;
@@ -63,7 +63,7 @@ final class ReportingConnection
         $socket = $c['socket'] ?? '/run/mysqld/mysqld.sock';
         // Local Unix socket only; no accidental plaintext remote DB connection.
         if (!is_string($socket) || !preg_match('~^/[a-zA-Z0-9_./-]+$~D', $socket)) {
-            throw new RuntimeException('Invalid reporting database socket.');
+            throw new RuntimeException(__('Invalid reporting database socket.', 'advanceddashboard'));
         }
         try {
             $pdo = new PDO('mysql:unix_socket=' . $socket . ';dbname=' . $c['database'] . ';charset=utf8mb4',
@@ -80,11 +80,11 @@ final class ReportingConnection
             return self::$pdo = $pdo;
         } catch (RuntimeException $e) {
             if ($e instanceof \PDOException) {
-                throw new RuntimeException('Reporting database connection failed.');
+                throw new RuntimeException(__('Reporting database connection failed.', 'advanceddashboard'));
             }
             throw $e;
         } catch (\Throwable) {
-            throw new RuntimeException('Reporting database connection failed.');
+            throw new RuntimeException(__('Reporting database connection failed.', 'advanceddashboard'));
         }
     }
 
@@ -100,20 +100,20 @@ final class ReportingConnection
         }
         foreach ($grants as $grant) {
             if (preg_match('/\bWITH\s+(GRANT|ADMIN)\s+OPTION\b/i', $grant)) {
-                throw new RuntimeException('Reporting account has elevated privileges.');
+                throw new RuntimeException(__('Reporting account has elevated privileges.', 'advanceddashboard'));
             }
             if (preg_match('/^GRANT USAGE ON \*\.\* TO /i', $grant)) {
                 continue;
             }
             if (!preg_match('/^GRANT SELECT ON \x60([a-zA-Z0-9_]+)\x60\.\x60([a-zA-Z0-9_]+)\x60 TO /i', $grant, $m)
                 || $m[1] !== $config['database'] || !array_key_exists($m[2], $allowed)) {
-                throw new RuntimeException('Reporting account has privileges outside approved views.');
+                throw new RuntimeException(__('Reporting account has privileges outside approved views.', 'advanceddashboard'));
             }
             $allowed[$m[2]] = true;
         }
         foreach ($allowed as $table => $granted) {
             if (!$granted) {
-                throw new RuntimeException('Reporting view grant missing.');
+                throw new RuntimeException(__('Reporting view grant missing.', 'advanceddashboard'));
             }
             $stmt = $pdo->prepare(
                 'SELECT TABLE_TYPE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?'
@@ -121,7 +121,7 @@ final class ReportingConnection
             try {
                 $stmt->execute([$table]);
                 if ($stmt->fetchColumn() !== 'VIEW') {
-                    throw new RuntimeException('Only approved reporting views are allowed.');
+                    throw new RuntimeException(__('Only approved reporting views are allowed.', 'advanceddashboard'));
                 }
             } finally {
                 $stmt->closeCursor();
@@ -155,7 +155,7 @@ final class ReportingConnection
     {
         $quoted = self::connection()->quote($value);
         if ($quoted === false) {
-            throw new RuntimeException('Invalid SQL value.');
+            throw new RuntimeException(__('Invalid SQL value.', 'advanceddashboard'));
         }
         return $quoted;
     }

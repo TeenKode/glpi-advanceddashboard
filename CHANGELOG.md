@@ -6,6 +6,7 @@
 - Restrict visual editor metadata to approved reporting views and slow automatic refresh.
 - Refuse excessive reporting grants and validate chart URLs and stored options.
 - Add database isolation integration checks against MariaDB 11.4 in CI.
+- Add Russian localization including new security messages.
 
 # Changelog
 

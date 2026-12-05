@@ -16,11 +16,11 @@ final class QueryRunner
     {
         $sql = rtrim(trim($sql), "; \t\n\r\0\x0B");
         if ($sql === '' || strlen($sql) > 65536 || !preg_match('/^(SELECT|WITH)\b/i', $sql)) {
-            throw new RuntimeException('Only a single SELECT query is allowed.');
+            throw new RuntimeException(__('Only a single SELECT query is allowed.', 'advanceddashboard'));
         }
         if (preg_match('/;|--|#|\/\*|\*\/|\x00/', $sql)
             || preg_match('/\b(INTO|OUTFILE|DUMPFILE|LOAD_FILE|LOAD\s+DATA|SLEEP|BENCHMARK|GET_LOCK|RELEASE_LOCK|RELEASE_ALL_LOCKS|FOR\s+UPDATE|LOCK\s+IN\s+SHARE\s+MODE|PROCEDURE|GRANT|SHUTDOWN)\b/i', $sql)) {
-            throw new RuntimeException('The SQL query contains a forbidden construct.');
+            throw new RuntimeException(__('The SQL query contains a forbidden construct.', 'advanceddashboard'));
         }
         return $sql;
     }
@@ -78,7 +78,7 @@ final class QueryRunner
             }
             return $result;
         } catch (\Throwable) {
-            throw new RuntimeException('Reporting query failed or was refused.');
+            throw new RuntimeException(__('Reporting query failed or was refused.', 'advanceddashboard'));
         } finally {
             try {
                 if ($stmt instanceof \PDOStatement) {

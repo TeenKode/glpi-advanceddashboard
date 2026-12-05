@@ -501,3 +501,48 @@ msgstr ""
 
 msgid "The script of the plugin is not loaded: the visual editor and the previews cannot work. Check in the browser console that %s is reachable."
 msgstr ""
+
+msgid "Access denied."
+msgstr ""
+
+msgid "Data source unavailable."
+msgstr ""
+
+msgid "Reporting connection is not configured."
+msgstr ""
+
+msgid "Invalid reporting configuration."
+msgstr ""
+
+msgid "Invalid reporting table allowlist."
+msgstr ""
+
+msgid "Invalid reporting database socket."
+msgstr ""
+
+msgid "Reporting database connection failed."
+msgstr ""
+
+msgid "Reporting account has elevated privileges."
+msgstr ""
+
+msgid "Reporting account has privileges outside approved views."
+msgstr ""
+
+msgid "Reporting view grant missing."
+msgstr ""
+
+msgid "Only approved reporting views are allowed."
+msgstr ""
+
+msgid "Invalid SQL value."
+msgstr ""
+
+msgid "Only a single SELECT query is allowed."
+msgstr ""
+
+msgid "The SQL query contains a forbidden construct."
+msgstr ""
+
+msgid "Reporting query failed or was refused."
+msgstr ""

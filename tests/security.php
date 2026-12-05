@@ -2,6 +2,7 @@
 declare(strict_types=1);
 define('READ', 1);
 define('UPDATE', 2);
+function __($message, $domain = null) { return $message; }
 final class Session {
     public static int $id = 1;
     public static int $entity = 0;

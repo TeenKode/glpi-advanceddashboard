@@ -1,0 +1,558 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Advanced Dashboards 1.0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-05 00:00+0000\n"
+"Last-Translator: TeenKode contributors\n"
+"Language-Team: Russian\n"
+"Language: ru_RU\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "%1$d of %2$d rows"
+msgstr "%1$d из %2$d строк"
+
+msgid "%1$s (multi series)"
+msgstr "%1$s (несколько рядов данных)"
+
+msgid "30 days ago"
+msgstr "30 дней назад"
+
+msgid "7 days ago"
+msgstr "7 дней назад"
+
+msgid "A data source is required for this widget type."
+msgstr "Для этого типа виджета требуется источник данных."
+
+msgid "Add a card"
+msgstr "Добавить карточку"
+
+msgid "Add a column"
+msgstr "Добавить столбец"
+
+msgid "Add a dashboard"
+msgstr "Добавить дашборд"
+
+msgid "Add a data source"
+msgstr "Добавить источник данных"
+
+msgid "Add a filter"
+msgstr "Добавить фильтр"
+
+msgid "Add an order"
+msgstr "Добавить сортировку"
+
+msgid "Advanced Dashboards"
+msgstr "Расширенные дашборды"
+
+msgid "Advanced dashboards"
+msgstr "Расширенные дашборды"
+
+msgid "Area"
+msgstr "Диаграмма с областями"
+
+msgid "Area (multi series)"
+msgstr "Диаграмма с областями (несколько рядов)"
+
+msgid "Auto refresh"
+msgstr "Автообновление"
+
+msgid "Back to the dashboard"
+msgstr "Вернуться к дашборду"
+
+msgid "Background color"
+msgstr "Цвет фона"
+
+msgid "Bars"
+msgstr "Столбчатая диаграмма"
+
+msgid "Bars (multi series)"
+msgstr "Столбчатая диаграмма (несколько рядов)"
+
+msgid "Big number"
+msgstr "Крупное число"
+
+msgid "COUNT (distinct)"
+msgstr "COUNT (уникальные)"
+
+msgid "Chart options"
+msgstr "Настройки диаграммы"
+
+msgid "Color palette"
+msgstr "Цветовая палитра"
+
+msgid "Created tickets per day (last 30 days)"
+msgstr "Созданные заявки по дням (последние 30 дней)"
+
+msgid "Dashboard"
+msgstr "Дашборд"
+
+msgid "Data mapping"
+msgstr "Сопоставление данных"
+
+msgid "Day"
+msgstr "День"
+
+msgid "Demo dashboard created at the plugin installation"
+msgstr "Демонстрационный дашборд, созданный при установке плагина"
+
+msgid "Demo source built with the visual editor"
+msgstr "Демонстрационный источник, созданный в визуальном редакторе"
+
+msgid "Demo source with a date grouping (time series)"
+msgstr "Демонстрационный источник с группировкой по дате (временной ряд)"
+
+msgid "Donut"
+msgstr "Кольцевая диаграмма"
+
+msgid "Edit this card"
+msgstr "Редактировать карточку"
+
+msgid "Empty mapping = automatic: first text column as label, all numeric columns as values."
+msgstr "Пустое сопоставление означает автоматический выбор: первый текстовый столбец — подписи, все числовые столбцы — значения."
+
+msgid "Example — Advanced Dashboards"
+msgstr "Пример — расширенные дашборды"
+
+msgid "Filters"
+msgstr "Фильтры"
+
+msgid "Fixed value"
+msgstr "Фиксированное значение"
+
+msgid "Generated SQL"
+msgstr "Сформированный SQL"
+
+msgid "Gradient"
+msgstr "Градиент"
+
+msgid "Half donut"
+msgstr "Полукольцевая диаграмма"
+
+msgid "Height (grid rows)"
+msgstr "Высота (строки сетки)"
+
+msgid "Horizontal bars"
+msgstr "Горизонтальная диаграмма"
+
+msgid "Horizontal bars (multi series)"
+msgstr "Горизонтальная диаграмма (несколько рядов)"
+
+msgid "Icon (big number)"
+msgstr "Значок (крупное число)"
+
+msgid "Invalid positions."
+msgstr "Недопустимые позиции."
+
+msgid "Label column"
+msgstr "Столбец подписей"
+
+msgid "Legend"
+msgstr "Легенда"
+
+msgid "Line"
+msgstr "Линейная диаграмма"
+
+msgid "Line (multi series)"
+msgstr "Линейная диаграмма (несколько рядов)"
+
+msgid "Line width"
+msgstr "Толщина линии"
+
+msgid "Markdown"
+msgstr "Markdown"
+
+msgid "Markdown content"
+msgstr "Содержимое Markdown"
+
+msgid "Max displayed values"
+msgstr "Максимум отображаемых значений"
+
+msgid "Max rows"
+msgstr "Максимум строк"
+
+msgid "Month"
+msgstr "Месяц"
+
+msgid "Multiple numbers"
+msgstr "Несколько чисел"
+
+msgid "No aggregation (raw column)"
+msgstr "Без агрегирования (исходный столбец)"
+
+msgid "No card yet on this dashboard."
+msgstr "На этом дашборде ещё нет карточек."
+
+msgid "No card yet."
+msgstr "Карточек пока нет."
+
+msgid "No refresh"
+msgstr "Без обновления"
+
+msgid "None (markdown widget)"
+msgstr "Нет (виджет Markdown)"
+
+msgid "None (raw value)"
+msgstr "Нет (исходное значение)"
+
+msgid "Now"
+msgstr "Сейчас"
+
+msgid "One year ago"
+msgstr "Год назад"
+
+msgid "Only \"SELECT\" queries (or \"WITH ... SELECT\") are allowed."
+msgstr "Допускаются только запросы \"SELECT\" (или \"WITH ... SELECT\")."
+
+msgid "Only one statement can be executed: remove the \";\" characters."
+msgstr "Можно выполнить только одну инструкцию: удалите символы \";\"."
+
+msgid "Order"
+msgstr "Сортировка"
+
+msgid "Pie"
+msgstr "Круговая диаграмма"
+
+msgid "Points"
+msgstr "Точки"
+
+msgid "Preview the card"
+msgstr "Предпросмотр карточки"
+
+msgid "Preview the results"
+msgstr "Предпросмотр результатов"
+
+msgid "SQL query"
+msgstr "SQL-запрос"
+
+msgid "Select a working data source to choose the columns (or save the card and edit it again)."
+msgstr "Выберите работающий источник данных, чтобы указать столбцы (или сохраните карточку и откройте её снова)."
+
+msgid "Selected columns"
+msgstr "Выбранные столбцы"
+
+msgid "Series column (pivot)"
+msgstr "Столбец ряда (сводная диаграмма)"
+
+msgid "Stacked bars"
+msgstr "Столбчатая диаграмма с накоплением"
+
+msgid "Stacked horizontal bars"
+msgstr "Горизонтальная диаграмма с накоплением"
+
+msgid "Table"
+msgstr "Таблица"
+
+msgid "Table (raw data)"
+msgstr "Таблица (исходные данные)"
+
+msgid "The SQL comments (--, /* */) are not allowed in the queries."
+msgstr "Комментарии SQL (--, /* */) в запросах запрещены."
+
+msgid "The SQL query contains a forbidden pattern: %s"
+msgstr "SQL-запрос содержит запрещённую конструкцию: %s"
+
+msgid "The SQL query did not return any result set."
+msgstr "SQL-запрос не вернул набор результатов."
+
+msgid "The SQL query failed: "
+msgstr "Ошибка SQL-запроса: "
+
+msgid "The SQL query is empty."
+msgstr "SQL-запрос пуст."
+
+msgid "The SQL query is refused: %s"
+msgstr "SQL-запрос отклонён: %s"
+
+msgid "The card is invalid."
+msgstr "Некорректная карточка."
+
+msgid "The column \"%1$s\" does not exist in the table \"%2$s\"."
+msgstr "Столбец \"%1$s\" отсутствует в таблице \"%2$s\"."
+
+msgid "The column \"%s\" is not a date: it cannot be regrouped by period."
+msgstr "Столбец \"%s\" не содержит дату: группировка по периоду невозможна."
+
+msgid "The dashboard of the card is invalid."
+msgstr "Некорректный дашборд карточки."
+
+msgid "The data source is unavailable."
+msgstr "Источник данных недоступен."
+
+msgid "The data source of this card is unavailable."
+msgstr "Источник данных этой карточки недоступен."
+
+msgid "The filter column \"%1$s\" does not exist in the table \"%2$s\"."
+msgstr "Столбец фильтра \"%1$s\" отсутствует в таблице \"%2$s\"."
+
+msgid "The name of the dashboard is required."
+msgstr "Укажите название дашборда."
+
+msgid "The name of the source is required."
+msgstr "Укажите название источника."
+
+msgid "The order column \"%s\" must be one of the selected columns."
+msgstr "Столбец сортировки \"%s\" должен входить в число выбранных столбцов."
+
+msgid "The table \"%s\" does not exist in the database."
+msgstr "Таблица \"%s\" отсутствует в базе данных."
+
+msgid "The table of the visual query is not defined."
+msgstr "Таблица визуального запроса не задана."
+
+msgid "The visual query is empty."
+msgstr "Визуальный запрос пуст."
+
+msgid "The visual query is invalid."
+msgstr "Некорректный визуальный запрос."
+
+msgid "The visual query is invalid: %s"
+msgstr "Некорректный визуальный запрос: %s"
+
+msgid "The visual query must select at least one column."
+msgstr "В визуальном запросе должен быть выбран хотя бы один столбец."
+
+msgid "Tickets by status"
+msgstr "Заявки по статусам"
+
+msgid "Today"
+msgstr "Сегодня"
+
+msgid "URL column (click)"
+msgstr "Столбец URL (переход по щелчку)"
+
+msgid "Unknown widget type."
+msgstr "Неизвестный тип виджета."
+
+msgid "Value columns"
+msgstr "Столбцы значений"
+
+msgid "Values on the graph"
+msgstr "Значения на диаграмме"
+
+msgid "Visual editor"
+msgstr "Визуальный редактор"
+
+msgid "Visual query editor"
+msgstr "Визуальный редактор запросов"
+
+msgid "Visualize"
+msgstr "Просмотреть"
+
+msgid "Visualize the dashboard"
+msgstr "Просмотреть дашборд"
+
+msgid "Week"
+msgstr "Неделя"
+
+msgid "Widget"
+msgstr "Виджет"
+
+msgid "Widget type"
+msgstr "Тип виджета"
+
+msgid "Width (grid columns)"
+msgstr "Ширина (столбцы сетки)"
+
+msgid "Year"
+msgstr "Год"
+
+msgid "Yesterday"
+msgstr "Вчера"
+
+msgid "between (two values)"
+msgstr "между (два значения)"
+
+msgid "comma separated values"
+msgstr "значения через запятую"
+
+msgid "invalid query"
+msgstr "некорректный запрос"
+
+msgid "is empty (NULL)"
+msgstr "пусто (NULL)"
+
+msgid "is not empty (NOT NULL)"
+msgstr "не пусто (NOT NULL)"
+
+msgid "Advanced dashboard"
+msgid_plural "Advanced dashboards"
+msgstr[0] "Расширенный дашборд"
+msgstr[1] "Расширенных дашборда"
+msgstr[2] "Расширенных дашбордов"
+
+msgid "Advanced dashboard data source"
+msgid_plural "Advanced dashboard data sources"
+msgstr[0] "Источник данных расширенного дашборда"
+msgstr[1] "Источника данных расширенных дашбордов"
+msgstr[2] "Источников данных расширенных дашбордов"
+
+msgid "Card"
+msgid_plural "Cards"
+msgstr[0] "Карточка"
+msgstr[1] "Карточки"
+msgstr[2] "Карточек"
+
+msgid "Unknown action."
+msgstr "Неизвестное действие."
+
+msgid "GLPI objects"
+msgstr "Объекты GLPI"
+
+msgid "Other tables"
+msgstr "Другие таблицы"
+
+msgid "Changing the table removes the selected columns, filters and orders. Continue?"
+msgstr "При изменении таблицы выбранные столбцы, фильтры и сортировки будут удалены. Продолжить?"
+
+msgid "Loading the columns…"
+msgstr "Загрузка столбцов…"
+
+msgid "The columns of the table cannot be loaded: %s"
+msgstr "Не удалось загрузить столбцы таблицы: %s"
+
+msgid "Choose a column"
+msgstr "Выберите столбец"
+
+msgid "Choose a table first"
+msgstr "Сначала выберите таблицу"
+
+msgid "Select columns first"
+msgstr "Сначала выберите столбцы"
+
+msgid "Network error"
+msgstr "Ошибка сети"
+
+msgid "Value"
+msgstr "Значение"
+
+msgid "value1, value2, …"
+msgstr "значение1, значение2, …"
+
+msgid "%text%"
+msgstr "%текст%"
+
+msgid "From"
+msgstr "От"
+
+msgid "To"
+msgstr "До"
+
+msgid "YYYY-MM-DD"
+msgstr "ГГГГ-ММ-ДД"
+
+msgid "Data"
+msgstr "Данные"
+
+msgid "The GLPI table to query."
+msgstr "Таблица GLPI для запроса."
+
+msgid "Database table"
+msgstr "Таблица базы данных"
+
+msgid "Choose a table"
+msgstr "Выберите таблицу"
+
+msgid "Columns"
+msgstr "Столбцы"
+
+msgid "Columns without aggregation are the labels (the rows are grouped by them); aggregated columns (COUNT, SUM…) are the values."
+msgstr "Столбцы без агрегирования используются как подписи (строки группируются по ним); агрегированные столбцы (COUNT, SUM…) — как значения."
+
+msgid "Column"
+msgstr "Столбец"
+
+msgid "Aggregation"
+msgstr "Агрегирование"
+
+msgid "Group by period"
+msgstr "Группировка по периоду"
+
+msgid "Name in the result"
+msgstr "Название в результате"
+
+msgid "No column yet: add at least one column."
+msgstr "Столбцов пока нет: добавьте хотя бы один."
+
+msgid "All the filters must match (AND)."
+msgstr "Все фильтры должны выполняться (AND)."
+
+msgid "Operator"
+msgstr "Оператор"
+
+msgid "No filter: every row of the table is used."
+msgstr "Без фильтра используются все строки таблицы."
+
+msgid "Sort on the columns of the result."
+msgstr "Сортировка по столбцам результата."
+
+msgid "Column of the result"
+msgstr "Столбец результата"
+
+msgid "Direction"
+msgstr "Направление"
+
+msgid "No order: the database order is used."
+msgstr "Без сортировки используется порядок базы данных."
+
+msgid "Relative date"
+msgstr "Относительная дата"
+
+msgid "and"
+msgstr "и"
+
+msgid "Second value"
+msgstr "Второе значение"
+
+msgid "A raw SQL query, or a query built with the visual editor."
+msgstr "SQL-запрос или запрос, созданный в визуальном редакторе."
+
+msgid "The script of the plugin is not loaded: the visual editor and the previews cannot work. Check in the browser console that %s is reachable."
+msgstr "Скрипт плагина не загружен: визуальный редактор и предпросмотр не будут работать. Проверьте в консоли браузера доступность %s."
+
+msgid "Access denied."
+msgstr "Доступ запрещён."
+
+msgid "Data source unavailable."
+msgstr "Источник данных недоступен."
+
+msgid "Reporting connection is not configured."
+msgstr "Подключение к базе отчётов не настроено."
+
+msgid "Invalid reporting configuration."
+msgstr "Некорректная конфигурация базы отчётов."
+
+msgid "Invalid reporting table allowlist."
+msgstr "Некорректный список разрешённых представлений."
+
+msgid "Invalid reporting database socket."
+msgstr "Некорректный путь к сокету базы отчётов."
+
+msgid "Reporting database connection failed."
+msgstr "Не удалось подключиться к базе отчётов."
+
+msgid "Reporting account has elevated privileges."
+msgstr "Учётная запись базы отчётов имеет повышенные привилегии."
+
+msgid "Reporting account has privileges outside approved views."
+msgstr "У учётной записи есть привилегии за пределами разрешённых представлений."
+
+msgid "Reporting view grant missing."
+msgstr "Не выданы права чтения представления отчётов."
+
+msgid "Only approved reporting views are allowed."
+msgstr "Допускаются только разрешённые представления отчётов."
+
+msgid "Invalid SQL value."
+msgstr "Недопустимое значение SQL."
+
+msgid "Only a single SELECT query is allowed."
+msgstr "Допускается только один запрос SELECT."
+
+msgid "The SQL query contains a forbidden construct."
+msgstr "SQL-запрос содержит запрещённую конструкцию."
+
+msgid "Reporting query failed or was refused."
+msgstr "Не удалось выполнить запрос отчёта, либо он был отклонён."

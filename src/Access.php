@@ -27,7 +27,7 @@ final class Access
     public static function requireRead(): void
     {
         if (!self::read()) {
-            throw new \RuntimeException('Access denied.');
+            throw new \RuntimeException(__('Access denied.', 'advanceddashboard'));
         }
     }
 

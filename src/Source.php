@@ -425,7 +425,7 @@ class Source extends CommonDBTM
             Access::requireRead();
             if ((int) $this->fields['is_active'] !== 1 || (int) $this->fields['is_deleted'] === 1
                 || !$this->can($this->getID(), READ)) {
-                throw new \RuntimeException('Data source unavailable.');
+                throw new \RuntimeException(__('Data source unavailable.', 'advanceddashboard'));
             }
             $result = QueryRunner::run($this->getSql(), $maxrows);
             $result['error'] = null;
