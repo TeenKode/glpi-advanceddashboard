@@ -57,7 +57,7 @@ final class DiskHistory extends \CommonDBTM
                 AND d.freesize BETWEEN 0 AND d.totalsize
                 AND c.last_inventory_update >= NOW() - INTERVAL 7 DAY
                 AND c.last_inventory_update <= NOW()
-            ON DUPLICATE KEY UPDATE id=id";
+            ON DUPLICATE KEY UPDATE sampled_at=glpi_plugin_advanceddashboard_diskhistories.sampled_at";
         if (!$DB->doQuery($sql)) {
             throw new \RuntimeException('Disk history collection failed');
         }

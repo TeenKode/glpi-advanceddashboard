@@ -70,6 +70,10 @@ final class DiskView
         foreach ([0=>'Менее 85%',85=>'85–90%',90=>'90–95%',95=>'95% и более','stale'=>'Устаревшие данные'] as $k=>$label) {
             echo '<div class="col"><div class="card p-2"><span>'.self::e($label).'</span><strong class="fs-2">'.$counts[$k].'</strong></div></div>';
         }
+        echo '</div><div class="mb-3" aria-label="Распределение заполненности дисков">';
+        foreach ([0=>'Менее 85%',85=>'85–90%',90=>'90–95%',95=>'95% и более','stale'=>'Устаревшие данные'] as $k=>$label) {
+            echo '<div class="d-flex align-items-center gap-2 mb-1"><span>'.self::e($label).'</span><progress class="flex-grow-1" max="'.max(1,count($rows)).'" value="'.$counts[$k].'"></progress><span>'.$counts[$k].'</span></div>';
+        }
         echo '</div><table class="table table-striped"><thead><tr><th>Компьютер</th><th>Подразделение</th><th>Раздел</th><th>Всего, ГиБ</th><th>Свободно, ГиБ</th><th>Занято</th><th>Инвентаризация</th></tr></thead><tbody>';
         foreach (array_slice($rows,0,1000) as $r) {
             $used = DiskHistory::percent((int)$r['total_mib'],(int)$r['free_mib']);

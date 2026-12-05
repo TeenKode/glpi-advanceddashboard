@@ -67,6 +67,10 @@ async function post(page, fields) {
         await page.locator('#advdash-preview-result table').waitFor();
         assert.equal(await page.locator('#advdash-preview-result tbody tr').count(), 2);
         assert.equal(await page.evaluate(() => window.__advdashXss), undefined);
+        await page.goto(base + '/plugins/advanceddashboard/front/disks.php', { waitUntil: 'domcontentloaded' });
+        assert.ok(await page.getByRole('heading', {name:'Мониторинг дисков'}).count());
+        assert.ok(await page.getByText('98%', {exact:true}).count());
+        assert.ok(await page.getByText('CI test PC', {exact:true}).count());
         const manage = '/plugins/advanceddashboard/front/manage.php';
         await page.goto(base + manage, { waitUntil: 'domcontentloaded' });
         assert.ok(await page.locator('#advdash-connection-status').textContent());

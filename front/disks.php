@@ -6,7 +6,7 @@ use GlpiPlugin\Advanceddashboard\DiskView;
 if (!Access::read()) {
     throw new Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException();
 }
-$int = static fn($key,$default) => filter_input(INPUT_GET,$key,FILTER_VALIDATE_INT) ?? $default;
+$int = static function ($key,$default) { $v = filter_var($_GET[$key] ?? null,FILTER_VALIDATE_INT); return $v === false ? $default : $v; };
 $computer = max(0,(int)$int('computer',0));
 $disk = max(0,(int)$int('disk',0));
 $days = (int)$int('days',30);
