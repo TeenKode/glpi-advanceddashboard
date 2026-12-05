@@ -1,3 +1,10 @@
+## [1.3.0]
+
+- Responsive native dashboard cards and explicit grid dimensions; built-in disk and inventory cards without reporting credentials.
+- Configurable disk thresholds and exclusions, search, severity filters, sorting, pagination, CSV export and separate computer/volume counts.
+- Preserve existing disk history and reporting configuration. Keep legacy source IDs; avoid mixed units in legacy disk source charts.
+- Release metadata and automatic publishing after tests.
+
 ## [1.2.0]
 
 - Add disk monitoring, historical inventory observations, threshold indicators, system-volume heuristics, entity filtering and a per-computer history tab.

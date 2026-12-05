@@ -83,11 +83,19 @@ class SourceProvider
             return self::emptyResult($mode, $label);
         }
 
+        // Known template reports have distinct measurement units.
+        // An old multi-series card comparing GiB and percentages must not
+        // plot them on the same numeric axis.
+        $options = [];
+        if (in_array('free_gib',$data['columns'],true) && in_array('free_pct',$data['columns'],true)) {
+            $options=['label_col'=>'computer_name','value_cols'=>['free_gib']];
+            $label='Свободное место системных дисков, ГиБ';
+        }
         $built = Card::buildWidgetData(
             $data['columns'],
             $data['rows'],
             $mode === 'series' ? 'multi' : 'flat',
-            []
+            $options
         );
         if (Card::isNoData($built['data'])) {
             return self::emptyResult($mode, $label);
@@ -97,6 +105,10 @@ class SourceProvider
             'label' => SafeDisplay::chartText($label),
             'data'  => $built['data'],
         ];
+        if ($mode === 'series' && isset($options['value_cols'])) {
+            foreach ($out['data']['series'] as &$series) $series['name']='Свободно, ГиБ';
+            unset($series);
+        }
         if ($mode === 'flat') {
             // Feed the "big number" widget too (sum of the value column).
             $out['number'] = $built['number'] ?? 0;

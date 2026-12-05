@@ -70,6 +70,12 @@ async function post(page, fields) {
         await page.goto(base + '/plugins/advanceddashboard/front/disks.php', { waitUntil: 'domcontentloaded' });
         assert.ok(await page.getByRole('heading', {name:'Мониторинг дисков'}).count());
         assert.match(await page.locator('.container-xl').last().innerText(), /98%/, 'disk monitoring should show 98% occupancy');
+        await page.locator('select[name=severity]').selectOption('95');
+        await page.getByRole('button',{name:'Показать',exact:true}).click();
+        assert.match(await page.locator('.container-xl').last().innerText(), /CI test PC/);
+        const csv = await page.request.get(base+'/plugins/advanceddashboard/front/disks.php?export=csv&severity=95');
+        assert.ok(csv.ok());
+        assert.match(await csv.text(), /CI test PC/);
         assert.ok(await page.getByRole('link', {name:'CI test PC',exact:true}).count(), await page.locator('body').innerText());
         await page.getByRole('link', {name:'CI test PC',exact:true}).first().click();
         await page.getByRole('img',{name:'История заполненности диска'}).waitFor();

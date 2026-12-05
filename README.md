@@ -124,3 +124,6 @@ On the MariaDB host, as DBA/root, run `bash docs/provision-direct.sh YOUR_GLPI_D
 
 ## 1.2.1 — Native dashboard layout
 Plugin-source cards on the native GLPI dashboard resize ECharts with their actual container, use horizontal category labels and compact value labels in small charts. The native card form exposes width/height for plugin sources (grid cells); existing card dimensions and colors are preserved unless edited. No core files, reporting grants or disk history are changed. The dashboard edit mode is still required to drag and resize cards.
+
+## 1.3.0
+В штатном дашборде выберите группу **Advanced Dashboards — мониторинг**. Встроенные карточки не требуют отдельной учётной записи отчётов; показывают все подразделения и доступны только глобальным администраторам. Существующие произвольные SQL-источники сохраняются. На странице мониторинга можно настраивать пороги, скрывать служебные разделы или исключать их по ID, искать, сортировать, фильтровать и экспортировать CSV. Сбор истории продолжается для всех динамических разделов, исключения относятся к сводке и уведомлениям. События GLPI сохраняют прежние идентификаторы disk85/disk90/disk95, но обозначают уровни, а не фиксированные проценты. Изменение порогов не отправляет ретроспективные уведомления. Служебные разделы определяются эвристически; их можно показать фильтром.
