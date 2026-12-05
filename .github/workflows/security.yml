@@ -118,6 +118,8 @@ jobs:
           UPDATE glpi_ci.glpi_computers SET last_inventory_update=NOW() WHERE name='CI test PC';
           INSERT INTO glpi_ci.glpi_items_disks (itemtype,items_id,mountpoint,totalsize,freesize,is_dynamic)
             SELECT 'Computer',id,'C:',102400,2048,1 FROM glpi_ci.glpi_computers WHERE name='CI test PC';
+          INSERT INTO glpi_ci.glpi_plugin_advanceddashboard_diskhistories (disk_id,computer_id,inventory_at,total_mib,free_mib)
+            SELECT d.id,c.id,c.last_inventory_update,d.totalsize,d.freesize FROM glpi_ci.glpi_items_disks d JOIN glpi_ci.glpi_computers c ON c.id=d.items_id WHERE c.name='CI test PC';
           INSERT INTO glpi_ci.glpi_printers (name) VALUES ('CI printer');
           SET @printer=LAST_INSERT_ID();
           INSERT INTO glpi_ci.glpi_printerlogs (itemtype,items_id,date,total_pages) VALUES

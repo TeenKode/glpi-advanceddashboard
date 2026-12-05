@@ -7,7 +7,8 @@ final class DiskView
 
     private static function link(int $computer, int $disk = 0, int $days = 30): string
     {
-        return \Plugin::getWebDir('advanceddashboard') . '/front/disks.php?computer=' . $computer . '&disk=' . $disk . '&days=' . $days;
+        global $CFG_GLPI;
+        return $CFG_GLPI['root_doc'] . '/plugins/advanceddashboard/front/disks.php?computer=' . $computer . '&disk=' . $disk . '&days=' . $days;
     }
 
     public static function chart(array $points): void
