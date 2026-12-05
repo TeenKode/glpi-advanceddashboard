@@ -1,0 +1,30 @@
+/* Scope to plugin-originated cards only; do not restyle the built-in GLPI cards. */
+.grid-stack-item[gs-id^="advdash_"] .g-chart {
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+.grid-stack-item[gs-id^="advdash_"] .g-chart .chart {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+.grid-stack-item[gs-id^="advdash_"] .g-chart .main-label {
+    order: -1;
+    height: auto;
+    flex: 0 0 auto;
+    max-width: none;
+    margin: .35rem .6rem;
+    font-size: clamp(.8rem, 1vw, 1rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+.grid-stack-item[gs-id^="advdash_"] .g-chart .main-icon:empty {display:none}
+.grid-stack-item[gs-id^="advdash_"] .big-number .label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
