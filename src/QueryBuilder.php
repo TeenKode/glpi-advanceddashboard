@@ -174,55 +174,12 @@ class QueryBuilder
      */
     public static function getAllTables(): array
     {
-        global $DB;
-
-        $tables = [];
-        $res = $DB->doQuery(
-            "SELECT `TABLE_NAME`
-             FROM `information_schema`.`TABLES`
-             WHERE `TABLE_SCHEMA` = DATABASE()
-               AND `TABLE_NAME` LIKE 'glpi\_%'
-             ORDER BY `TABLE_NAME`"
-        );
-        if ($res === false) {
-            return [];
-        }
-        while (($row = $DB->fetchAssoc($res)) !== null) {
-            $tables[] = array_values($row)[0];
-        }
-        $DB->freeResult($res);
-
-        return $tables;
+        return ReportingConnection::tables();
     }
 
-    /**
-     * Do a table exist in the current database ?
-     *
-     * @param string $table
-     *
-     * @return bool
-     */
     public static function tableExists(string $table): bool
     {
-        global $DB;
-
-        if (!self::isValidIdent($table)) {
-            return false;
-        }
-
-        $res = $DB->doQuery(
-            "SELECT COUNT(*) AS `cpt`
-             FROM `information_schema`.`TABLES`
-             WHERE `TABLE_SCHEMA` = DATABASE()
-               AND `TABLE_NAME` = '" . $DB->escape($table) . "'"
-        );
-        if ($res === false) {
-            return false;
-        }
-        $row = $DB->fetchAssoc($res);
-        $DB->freeResult($res);
-
-        return $row !== null && (int) $row['cpt'] > 0;
+        return self::isValidIdent($table) && in_array($table, ReportingConnection::tables(), true);
     }
 
     /** Column types that can be grouped by period. */
@@ -287,39 +244,16 @@ class QueryBuilder
      */
     public static function getColumns(string $table): array
     {
-        global $DB;
-
-        if (!self::isValidIdent($table)) {
+        if (!self::tableExists($table)) {
             return [];
         }
-
+        $numeric_types = ['tinyint','smallint','mediumint','int','bigint','bit','decimal','numeric','float','double','real'];
         $columns = [];
-        $res = $DB->doQuery(
-            "SELECT `COLUMN_NAME`, `DATA_TYPE`
-             FROM `information_schema`.`COLUMNS`
-             WHERE `TABLE_SCHEMA` = DATABASE()
-               AND `TABLE_NAME` = '" . $DB->escape($table) . "'
-             ORDER BY `ORDINAL_POSITION`"
-        );
-        if ($res === false) {
-            return [];
+        foreach (ReportingConnection::columns($table) as $row) {
+            $type = strtolower((string) $row['DATA_TYPE']);
+            $columns[] = ['name' => (string) $row['COLUMN_NAME'], 'type' => $type,
+                'num' => in_array($type, $numeric_types, true), 'date' => in_array($type, self::DATE_TYPES, true)];
         }
-        $numeric_types = [
-            'tinyint', 'smallint', 'mediumint', 'int', 'bigint', 'bit',
-            'decimal', 'numeric', 'float', 'double', 'real',
-        ];
-        while (($row = $DB->fetchAssoc($res)) !== null) {
-            $values = array_values($row);
-            $type   = strtolower((string) $values[1]);
-            $columns[] = [
-                'name' => (string) $values[0],
-                'type' => $type,
-                'num'  => in_array($type, $numeric_types, true),
-                'date' => in_array($type, self::DATE_TYPES, true),
-            ];
-        }
-        $DB->freeResult($res);
-
         return $columns;
     }
 
@@ -561,7 +495,7 @@ class QueryBuilder
                     }
                     $list[] = isset(self::VALUE_PRESETS[$item])
                         ? self::VALUE_PRESETS[$item]
-                        : "'" . $DB->escape($item) . "'";
+                        : ReportingConnection::quote($item);
                 }
                 if (count($list) === 0) {
                     continue; // Empty IN: ignore the filter.
@@ -630,6 +564,6 @@ class QueryBuilder
             return self::VALUE_PRESETS[$value];
         }
 
-        return "'" . $DB->escape($value) . "'";
+        return ReportingConnection::quote($value);
     }
 }

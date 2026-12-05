@@ -1,0 +1,14 @@
+name: Security smoke tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          php --version
+          find . -name '*.php' -print0 | xargs -0 -n1 php -l
+          php tests/security.php
+          node --check public/js/advdash.js

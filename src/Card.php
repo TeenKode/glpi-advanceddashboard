@@ -112,6 +112,16 @@ class Card extends CommonDBTM
         return 'ti ti-chart-pie';
     }
 
+    public static function canView(): bool
+    {
+        return Access::read();
+    }
+
+    public static function canUpdate(): bool
+    {
+        return Access::edit();
+    }
+
     public static function canCreate(): bool
     {
         return static::canUpdate();
@@ -241,7 +251,7 @@ class Card extends CommonDBTM
     public static function getRefreshOptions(): array
     {
         $options = [0 => __('No refresh', 'advanceddashboard')];
-        foreach ([10, 30] as $sec) {
+        foreach ([60] as $sec) {
             $options[$sec] = sprintf(_n('%d second', '%d seconds', $sec), $sec);
         }
         foreach ([1, 5, 10, 30] as $min) {
@@ -458,7 +468,7 @@ class Card extends CommonDBTM
 
         $dashboards_id = (int) ($input['dashboards_id'] ?? ($this->fields['dashboards_id'] ?? 0));
         $dashboard = new Dashboard();
-        if ($dashboards_id <= 0 || !$dashboard->getFromDB($dashboards_id)) {
+        if ($dashboards_id <= 0 || !$dashboard->getFromDB($dashboards_id) || !$dashboard->can($dashboards_id, READ)) {
             Session::addMessageAfterRedirect(
                 __('The dashboard of the card is invalid.', 'advanceddashboard'),
                 false,
@@ -473,7 +483,7 @@ class Card extends CommonDBTM
             : (int) ($this->fields['sources_id'] ?? 0);
         if ($kind !== 'text') {
             $source = new Source();
-            if ($sources_id <= 0 || !$source->getFromDB($sources_id)) {
+            if ($sources_id <= 0 || !$source->getFromDB($sources_id) || !$source->can($sources_id, READ)) {
                 Session::addMessageAfterRedirect(
                     __('A data source is required for this widget type.', 'advanceddashboard'),
                     false,
@@ -983,6 +993,7 @@ class Card extends CommonDBTM
         if (
             $sources_id <= 0
             || !$source->getFromDB($sources_id)
+            || !$source->can($sources_id, READ)
             || (int) $source->fields['is_active'] !== 1
             || (int) $source->fields['is_deleted'] === 1
         ) {
@@ -1173,6 +1184,7 @@ class Card extends CommonDBTM
         }
 
         echo "<form name='form_advdash_card' method='post' action='" . static::getFormURL() . "'>";
+        echo Access::csrfField();
         echo "<div class='card mb-2' id='advdash-card-form'"
             . " data-advdash-config='" . htmlescape($js_config_json) . "'>";
         echo "<div class='card-header d-flex justify-content-between align-items-center'>"

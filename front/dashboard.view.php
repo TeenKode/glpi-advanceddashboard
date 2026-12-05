@@ -124,6 +124,7 @@ foreach ($cards as $cid => $row) {
 echo "</div>"; // .grid-stack
 echo "</div>"; // .dashboard
 
+echo \GlpiPlugin\Advanceddashboard\Access::csrfField();
 $js_config = [
     'ajaxUrl'      => $CFG_GLPI['root_doc'] . '/plugins/advanceddashboard/front/ajax.php',
     'dashboardsId' => $ID,

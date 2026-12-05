@@ -275,6 +275,9 @@ function plugin_advanceddashboard_dashboard_cards($parm = null)
     global $DB;
 
     $cards = is_array($parm) ? $parm : [];
+    if (!\GlpiPlugin\Advanceddashboard\Access::read()) {
+        return $cards;
+    }
 
     // The hook is called several times per request by the core.
     static $own_cards = null;

@@ -1,3 +1,10 @@
+## [1.0.1]
+
+- Isolate reporting SQL in a dedicated local read-only database connection; no privileged fallback.
+- Fail closed for non-global administrators, add explicit AJAX CSRF and source access checks.
+- Limit result size, enforce server timeout, audit query hashes, and deduplicate within a request.
+- Restrict visual editor metadata to approved reporting views and slow automatic refresh.
+
 # Changelog
 
 Toutes les évolutions notables du plugin sont listées ici.

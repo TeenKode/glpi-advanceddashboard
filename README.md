@@ -1,3 +1,7 @@
+# Security hardening (TeenKode fork)
+
+**Do not install on production until staging tests pass.** Version 1.0.1 changes database setup: reports are disabled until a separate reporting database account is configured. See [SECURITY-SETUP.md](SECURITY-SETUP.md). Only authenticated administrators with configuration UPDATE rights, the root entity selected, access to every entity, and explicit plugin rights can use global dashboards. Entity-scoped dashboards are not supported yet. Do not grant the reporting account access to the primary GLPI database.
+
 # Advanced Dashboards
 
 Plugin GLPI 12 — tableaux de bord très personnalisables avec des sources de données

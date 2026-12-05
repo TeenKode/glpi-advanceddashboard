@@ -149,6 +149,8 @@
             });
         }
         body.set('action', action);
+        var csrf = document.querySelector('input[name="advdash_csrf"]');
+        body.set('advdash_csrf', csrf ? csrf.value : '');
         return fetch(ajaxUrl(), {
             method: 'POST',
             credentials: 'same-origin',
@@ -1155,7 +1157,7 @@
         // Auto refresh of the cards.
         $$('.advdash-card', gridEl).forEach(function (card) {
             var delay = parseInt(card.dataset.refresh, 10) || 0;
-            if (delay < 10) {
+            if (delay < 60) {
                 return;
             }
             window.setInterval(function () {

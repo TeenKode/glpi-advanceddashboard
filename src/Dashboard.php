@@ -65,6 +65,16 @@ class Dashboard extends CommonDBTM
         return 'ti ti-chart-line';
     }
 
+    public static function canView(): bool
+    {
+        return Access::read();
+    }
+
+    public static function canUpdate(): bool
+    {
+        return Access::edit();
+    }
+
     public static function canCreate(): bool
     {
         return static::canUpdate();

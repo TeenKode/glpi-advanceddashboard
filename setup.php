@@ -37,7 +37,7 @@ use GlpiPlugin\Advanceddashboard\Dashboard;
 use GlpiPlugin\Advanceddashboard\Profile;
 use GlpiPlugin\Advanceddashboard\Source;
 
-define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '1.0.0');
+define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '1.0.1');
 
 // Minimal GLPI version, inclusive
 define('PLUGIN_ADVANCEDDASHBOARD_MIN_GLPI', '12.0.0');
