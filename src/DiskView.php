@@ -11,9 +11,23 @@ final class DiskView
         return $CFG_GLPI['root_doc'] . '/plugins/advanceddashboard/front/disks.php?computer=' . $computer . '&disk=' . $disk . '&days=' . $days;
     }
 
-    public static function chart(array $points): void
+    public static function chart(array $points,string $unit='pct',bool $aggregate=false): void
     {
         if (!$points) { echo '<p>История пока отсутствует. Дождитесь выполнения автоматического действия и новой инвентаризации.</p>'; return; }
+        $unit=$unit==='gib'?'gib':'pct';
+        $p=DiskPolicy::load();
+        $forecast=$aggregate?null:DiskHistory::forecast($points,time());
+        $series=[];
+        foreach($points as $point){
+            $used=DiskHistory::percent((int)$point['total_mib'],(int)$point['free_mib']);
+            if($used===null) continue;
+            $series[]=[strtotime($point['inventory_at'])*1000,round($unit==='gib'?($point['total_mib']-$point['free_mib'])/1024:$used,2),(int)($point['volumes']??1)];
+        }
+        $lastPoint=$points[count($points)-1];
+        $prediction=$forecast&&$series?[end($series),[$forecast*1000,$unit==='gib'?round($lastPoint['total_mib']/1024,2):100,1]]:[];
+        $config=['unit'=>$unit,'series'=>[['name'=>'Занято','data'=>$series]],'prediction'=>$prediction,'thresholds'=>$unit==='pct'?[$p['warning'],$p['high'],$p['critical']]:[],'aggregate'=>$aggregate];
+        echo '<div class="advdash-history-interactive" style="display:none;height:320px;width:100%;min-width:0" data-disk-chart="'.self::e(json_encode($config,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)).'" role="img" aria-label="Интерактивная история заполненности диска"></div>';
+        echo '<div class="advdash-history-fallback">';
         $first = strtotime($points[0]['inventory_at']);
         $last = strtotime($points[count($points)-1]['inventory_at']);
         $span = max(1,$last-$first);
@@ -36,8 +50,12 @@ final class DiskView
         echo '<polyline fill="none" stroke="#3275c4" stroke-width="2" points="'.implode(' ',$coords).'"/>';
         echo '<text x="45" y="228" fill="currentColor" font-size="11">'.self::e(date('Y-m-d',$first)).'</text>';
         if ($first !== $last) { echo '<text x="635" y="228" text-anchor="end" fill="currentColor" font-size="11">'.self::e(date('Y-m-d',$last)).'</text>'; }
-        echo '</svg>';
-        $forecast = DiskHistory::forecast($points,time());
+        echo '</svg></div>';
+        if ($aggregate) { echo '<p>Взвешенная заполненность по последнему измерению каждого раздела за день. Состав наблюдавшихся разделов меняется; это не непрерывная история всей организации.</p>'; return; }
+        if(count($points)>1){
+            $delta=($lastPoint['total_mib']-$lastPoint['free_mib']-$points[0]['total_mib']+$points[0]['free_mib'])/1024;
+            echo '<p>Изменение занятого места за период: '.sprintf('%+.2F',$delta).' ГиБ</p>';
+        }
         echo '<p>Оценка исчерпания: '.($forecast ? self::e(date('Y-m-d',$forecast)).' (линейный прогноз, не гарантия)' : 'недостаточно данных / нет устойчивого снижения').'</p>';
         echo '<details><summary>Последние измерения</summary><table class="table"><thead><tr><th>Инвентаризация</th><th>Свободно, ГиБ</th><th>Занято, %</th></tr></thead><tbody>';
         foreach (array_slice(array_reverse($points),0,30) as $p) {
@@ -59,7 +77,7 @@ final class DiskView
             'size'=>in_array($size,[25,50,100,200],true)?$size:50,
             'page'=>max(1,(int)$str('page','1')),
             'show_excluded'=>$str('show_excluded','0')==='1',
-            'unit'=>$str('unit','pct')==='gib'?'gib':'pct'];
+            'unit'=>$str('unit','pct')==='gib'?'gib':'pct', 'refresh'=>$str('refresh','0')==='1'];
     }
     private static function query(array $params): string
     {
@@ -112,9 +130,11 @@ final class DiskView
         // Explicitly showing excluded rows does not silently re-include them in alerts.
         $summary=DiskPolicy::summarize(array_values(array_filter($rows,static fn($r)=>!DiskPolicy::excluded($r,$p))),$p);
         $labels=DiskPolicy::labels($p);
-        $base=['computer'=>$computer,'disk'=>$disk,'days'=>$days,'system'=>(int)$system,'disk_entity'=>$entity]+array_replace($f,['show_excluded'=>(int)$f['show_excluded']]);
+        $base=['computer'=>$computer,'disk'=>$disk,'days'=>$days,'system'=>(int)$system,'disk_entity'=>$entity]+array_replace($f,['show_excluded'=>(int)$f['show_excluded'],'refresh'=>(int)$f['refresh']]);
         echo '<div class="container-xl"><h2>Мониторинг дисков</h2><p>Последняя инвентаризация GLPI. Системные разделы: предположительно C: и /. Данные старше 7 дней считаются устаревшими.</p>';
         if ($computer===0) {
+            echo '<div class="mb-2"><a class="btn btn-sm btn-outline-secondary" href="'.self::e(self::query(array_replace($base,['refresh'=>(int)!$f['refresh']]))).'">Автообновление: '.($f['refresh']?'вкл.':'выкл.').'</a></div>';
+            if($f['refresh']) echo '<span data-disk-refresh="60"></span>';
             $entities=[];
             foreach($all as $r) $entities[(int)$r['entities_id']]=$r['entity_name'];
             asort($entities);
@@ -174,16 +194,34 @@ final class DiskView
         }
         echo '</div>';
         if($computer>0){
+            if(!$disk && count($rows)>1){
+                $series=[];
+                foreach(array_slice($rows,0,12) as $r){
+                    $points=DiskHistory::history($computer,(int)$r['disk_id'],$days);
+                    $data=[];
+                    foreach($points as $point) $data[]=[strtotime($point['inventory_at'])*1000,round($f['unit']==='gib'?($point['total_mib']-$point['free_mib'])/1024:DiskHistory::percent((int)$point['total_mib'],(int)$point['free_mib']),2),1];
+                    if($data) $series[]=['name'=>$r['mountpoint'].' #'.$r['disk_id'],'data'=>$data];
+                }
+                if(count($series)>1) echo '<section class="card p-3 mb-3"><h3>Сравнение разделов (до 12)</h3><div class="advdash-history-interactive" style="height:320px;width:100%;min-width:0" data-disk-chart="'.self::e(json_encode(['unit'=>$f['unit'],'series'=>$series,'prediction'=>[],'thresholds'=>[]],JSON_THROW_ON_ERROR)).'"></div></section>';
+            }
+            echo '<p><a class="btn btn-outline-secondary btn-sm" href="'.self::e(self::query(array_replace($base,['disk'=>0]))).'">Все разделы и сравнение</a> ';
+            foreach(['pct'=>'Проценты','gib'=>'ГиБ'] as $unit=>$label) echo '<a class="btn btn-sm '.($f['unit']===$unit?'btn-primary':'btn-outline-secondary').'" href="'.self::e(self::query(array_replace($base,['unit'=>$unit]))).'">'.$label.'</a> ';
+            echo '</p>';
             foreach($rows as $r){
                 if($disk&&(int)$r['disk_id']!==$disk) continue;
                 echo '<section class="card p-3 mb-3"><h3>'.self::e($r['mountpoint']).'</h3><p>';
-                foreach([7,30,90,365] as $d) echo '<a class="btn btn-sm '.($d===$days?'btn-primary':'btn-outline-primary').'" href="'.self::e(self::link($computer,(int)$r['disk_id'],$d)).'">'.$d.' дн.</a> ';
+                foreach([7,30,90,365] as $d) echo '<a class="btn btn-sm '.($d===$days?'btn-primary':'btn-outline-primary').'" href="'.self::e(self::query(array_replace($base,['disk'=>(int)$r['disk_id'],'days'=>$d]))).'">'.$d.' дн.</a> ';
                 echo '</p>';
-                self::chart(DiskHistory::history($computer,(int)$r['disk_id'],$days));
+                self::chart(DiskHistory::history($computer,(int)$r['disk_id'],$days),$f['unit']);
                 echo '</section>';
             }
         }else{
-            echo '<h3>Компьютеры без свежей инвентаризации</h3><div class="table-responsive"><table class="table"><thead><tr><th>Компьютер</th><th>Подразделение</th><th>Последняя инвентаризация</th></tr></thead><tbody>';
+            echo '<section class="card p-3 mb-3"><h3>Динамика заполненности выбранных разделов</h3><p>';
+            foreach([7,30,90,365] as $d) echo '<a class="btn btn-sm '.($days===$d?'btn-primary':'btn-outline-primary').'" href="'.self::e(self::query(array_replace($base,['days'=>$d]))).'">'.$d.' дн.</a> ';
+            foreach(['pct'=>'Проценты','gib'=>'ГиБ'] as $unit=>$label) echo '<a class="btn btn-sm '.($f['unit']===$unit?'btn-primary':'btn-outline-secondary').'" href="'.self::e(self::query(array_replace($base,['unit'=>$unit]))).'">'.$label.'</a> ';
+            echo '</p>';
+            self::chart(DiskHistory::daily(array_column($filtered,'disk_id'),$days),$f['unit'],true);
+            echo '</section><h3>Компьютеры без свежей инвентаризации</h3><div class="table-responsive"><table class="table"><thead><tr><th>Компьютер</th><th>Подразделение</th><th>Последняя инвентаризация</th></tr></thead><tbody>';
             $stale=array_filter(DiskHistory::staleComputers(),static fn($r)=>($entity<0||(int)$r['entities_id']===$entity)&&($f['q']===''||mb_stripos($r['name'],$f['q'])!==false));
             foreach(array_slice($stale,0,200) as $r) echo '<tr><td><a href="'.self::e(self::link((int)$r['id'])).'">'.self::e($r['name']).'</a></td><td>'.self::e($r['entity_name']).'</td><td>'.self::e($r['last_inventory_update']?:'Нет данных').'</td></tr>';
             echo '</tbody></table></div>';

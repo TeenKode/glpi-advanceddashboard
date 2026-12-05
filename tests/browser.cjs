@@ -78,7 +78,7 @@ async function post(page, fields) {
         assert.match(await csv.text(), /CI test PC/);
         assert.ok(await page.getByRole('link', {name:'CI test PC',exact:true}).count(), await page.locator('body').innerText());
         await page.getByRole('link', {name:'CI test PC',exact:true}).first().click();
-        await page.getByRole('img',{name:'История заполненности диска'}).waitFor();
+        await page.locator('[data-disk-chart]').first().waitFor({state:'attached'});
         assert.ok(await page.getByRole('link',{name:'365 дн.',exact:true}).count());
         const manage = '/plugins/advanceddashboard/front/manage.php';
         await page.goto(base + manage, { waitUntil: 'domcontentloaded' });

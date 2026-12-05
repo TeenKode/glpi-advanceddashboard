@@ -2,6 +2,7 @@
 
 - Responsive native dashboard cards and explicit grid dimensions; built-in disk and inventory cards without reporting credentials.
 - Configurable disk thresholds and exclusions, search, severity filters, sorting, pagination, CSV export and separate computer/volume counts.
+- Interactive disk history, percent/GiB, comparison, daily organization trend, forecast overlay and optional auto refresh.
 - Preserve existing disk history and reporting configuration. Keep legacy source IDs; avoid mixed units in legacy disk source charts.
 - Release metadata and automatic publishing after tests.
 

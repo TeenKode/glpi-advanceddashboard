@@ -96,6 +96,7 @@ function plugin_init_advanceddashboard()
     // right on the native dashboards.
     $libs = ['dashboard', 'gridstack', 'charts'];
     $CFG_GLPI['javascript']['tools'][strtolower(Dashboard::class)] = $libs;
+    $CFG_GLPI['javascript']['tools'][strtolower(\GlpiPlugin\Advanceddashboard\DiskMenu::class)] = $libs;
     $CFG_GLPI['javascript']['tools'][strtolower(Card::class)]      = $libs;
     $CFG_GLPI['javascript']['config'][strtolower(Source::class)]   = $libs;
 }
