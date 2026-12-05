@@ -66,6 +66,8 @@ function plugin_init_advanceddashboard()
 
     Plugin::registerClass(\GlpiPlugin\Advanceddashboard\DiskTab::class, ['addtabon' => \Computer::class]);
 
+    Plugin::registerClass(\GlpiPlugin\Advanceddashboard\DiskHistory::class, ['notificationtemplates_types' => true]);
+
     // Script and stylesheet of the plugin pages. They are served by
     // front/asset.php and not as static files: "/plugins/<key>/js/x.js" only
     // works when the web server hands the request to the GLPI router, which

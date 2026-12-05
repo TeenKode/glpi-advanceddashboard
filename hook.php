@@ -154,6 +154,7 @@ function plugin_advanceddashboard_uninstall()
         }
     }
 
+    CronTask::unregister('advanceddashboard');
     ProfileRight::deleteProfileRights([Dashboard::$rightname]);
 
     return true;

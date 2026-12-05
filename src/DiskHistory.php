@@ -28,6 +28,7 @@ final class DiskHistory extends \CommonDBTM
             sampled_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
             total_mib bigint unsigned NOT NULL,
             free_mib bigint unsigned NOT NULL,
+            alert_checked tinyint NOT NULL DEFAULT 0,
             PRIMARY KEY (id),
             UNIQUE KEY disk_inventory (disk_id,inventory_at),
             KEY computer_inventory (computer_id,inventory_at),
@@ -64,7 +65,47 @@ final class DiskHistory extends \CommonDBTM
         if (!$DB->doQuery("DELETE FROM `" . self::TABLE . "` WHERE sampled_at < NOW() - INTERVAL 365 DAY")) {
             throw new \RuntimeException('Disk history retention failed');
         }
+        if (class_exists(\NotificationEvent::class)) {
+            self::notifyThresholds();
+        }
         return 1;
+    }
+
+    /** Process only the newest inventory of each volume; do not spam on unchanged
+     * levels. A falling threshold re-arms the next escalation. */
+    private static function notifyThresholds(): void
+    {
+        global $DB, $CFG_GLPI;
+        $table = self::TABLE;
+        $result = $DB->doQuery("SELECT h.*,c.entities_id,c.name AS computer_name,d.mountpoint,
+            (SELECT p.free_mib FROM `$table` p WHERE p.disk_id=h.disk_id AND p.inventory_at<h.inventory_at
+                ORDER BY p.inventory_at DESC LIMIT 1) AS previous_free,
+            (SELECT p.total_mib FROM `$table` p WHERE p.disk_id=h.disk_id AND p.inventory_at<h.inventory_at
+                ORDER BY p.inventory_at DESC LIMIT 1) AS previous_total
+            FROM `$table` h JOIN glpi_computers c ON c.id=h.computer_id
+            JOIN glpi_items_disks d ON d.id=h.disk_id AND d.items_id=c.id AND d.itemtype='Computer'
+            WHERE h.alert_checked=0 AND c.is_deleted=0 AND c.is_template=0 AND d.is_deleted=0
+                AND h.inventory_at=c.last_inventory_update AND h.inventory_at >= NOW()-INTERVAL 7 DAY
+            ORDER BY h.id LIMIT 500");
+        if (!$result) { throw new \RuntimeException('Disk notification query failed'); }
+        while ($row = $DB->fetchAssoc($result)) {
+            $id=(int)$row['id'];
+            $used=self::percent((int)$row['total_mib'],(int)$row['free_mib']);
+            $previous=self::percent((int)$row['previous_total'],(int)$row['previous_free']);
+            $level=self::level($used ?? 0);
+            if ($level > self::level($previous ?? 0) && !empty($CFG_GLPI['use_notifications'])) {
+                $item=new self();
+                $item->getFromResultSet($row);
+                // GLPI routes the event using the computer's actual entity. No
+                // recipients or active notification rules are created implicitly.
+                if (!\NotificationEvent::raiseEvent('disk'.$level,$item,['entities_id'=>(int)$row['entities_id']])) {
+                    continue;
+                }
+            }
+            if (!$DB->doQuery("UPDATE `$table` SET alert_checked=1 WHERE id=$id")) {
+                throw new \RuntimeException('Disk notification state update failed');
+            }
+        }
     }
 
     public static function isSystemCandidate(string $mount): bool

@@ -3,6 +3,7 @@
 - Add disk monitoring, historical inventory observations, threshold indicators, system-volume heuristics, entity filtering and a per-computer history tab.
 - Store history for 365 days in a plugin-owned table; collect via GLPI automatic actions, without changing core schemas or reporting grants.
 - Add estimated exhaustion date and stale-inventory reporting.
+- Register opt-in native GLPI notification events for threshold escalations (85/90/95%).
 
 ## [1.1.1]
 

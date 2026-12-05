@@ -54,7 +54,7 @@ final class DiskView
             $entities = [];
             foreach ($rows as $r) { $entities[(int)$r['entities_id']] = $r['entity_name']; }
             asort($entities);
-            echo '<form method="get" class="mb-3"><label>Подразделение <select name="entity" class="form-select"><option value="-1">Все</option>';
+            echo '<form method="get" class="mb-3"><label>Подразделение <select name="disk_entity" class="form-select"><option value="-1">Все</option>';
             foreach ($entities as $id=>$name) {
                 echo '<option value="'.$id.'"'.($id===$entity?' selected':'').'>'.self::e($name ?: $id).'</option>';
             }
