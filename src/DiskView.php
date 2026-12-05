@@ -23,6 +23,7 @@ final class DiskView
             if($used===null) continue;
             $series[]=[strtotime($point['inventory_at'])*1000,round($unit==='gib'?($point['total_mib']-$point['free_mib'])/1024:$used,2),(int)($point['volumes']??1)];
         }
+        if (!$series) { echo '<p>Нет корректных измерений.</p>'; return; }
         $lastPoint=$points[count($points)-1];
         $prediction=$forecast&&$series?[end($series),[$forecast*1000,$unit==='gib'?round($lastPoint['total_mib']/1024,2):100,1]]:[];
         $config=['unit'=>$unit,'series'=>[['name'=>'Занято','data'=>$series]],'prediction'=>$prediction,'thresholds'=>$unit==='pct'?[$p['warning'],$p['high'],$p['critical']]:[],'aggregate'=>$aggregate];
@@ -32,20 +33,23 @@ final class DiskView
         $last = strtotime($points[count($points)-1]['inventory_at']);
         $span = max(1,$last-$first);
         echo '<svg viewBox="0 0 660 240" width="100%" role="img" aria-label="История заполненности диска">';
-        foreach ([0,50,85,90,95,100] as $p) {
-            $y = 205-1.8*$p;
+        $max=$unit==='gib'?max(1,max(array_column($series,1))):100;
+        $ticks=$unit==='gib'?[0,$max/4,$max/2,$max*3/4,$max]:[0,25,50,75,100];
+        foreach ($ticks as $p) {
+            $y = 205-180*$p/$max;
             echo '<line x1="45" y1="'.$y.'" x2="635" y2="'.$y.'" stroke="currentColor" opacity=".20"/>';
-            echo '<text x="4" y="'.($y+4).'" font-size="11" fill="currentColor">'.$p.'%</text>';
+            echo '<text x="4" y="'.($y+4).'" font-size="11" fill="currentColor">'.round($p,1).($unit==='gib'?' ГиБ':'%').'</text>';
         }
         $coords = [];
         foreach ($points as $p) {
             $used = DiskHistory::percent((int)$p['total_mib'],(int)$p['free_mib']);
             if ($used === null) { continue; }
             $x = 45+590*(strtotime($p['inventory_at'])-$first)/$span;
-            $y = 205-1.8*$used;
+            $value=$unit==='gib'?($p['total_mib']-$p['free_mib'])/1024:$used;
+            $y = 205-180*$value/$max;
             $coords[] = sprintf('%.2F,%.2F',$x,$y);
             echo '<circle cx="'.sprintf('%.2F',$x).'" cy="'.sprintf('%.2F',$y).'" r="2.5" fill="#3275c4"><title>'
-                .self::e($p['inventory_at'].' — '.round($used,1).'%').'</title></circle>';
+                .self::e($p['inventory_at'].' — '.round($value,1).($unit==='gib'?' ГиБ':'%')).'</title></circle>';
         }
         echo '<polyline fill="none" stroke="#3275c4" stroke-width="2" points="'.implode(' ',$coords).'"/>';
         echo '<text x="45" y="228" fill="currentColor" font-size="11">'.self::e(date('Y-m-d',$first)).'</text>';

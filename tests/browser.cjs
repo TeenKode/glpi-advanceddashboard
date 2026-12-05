@@ -79,6 +79,9 @@ async function post(page, fields) {
         assert.ok(await page.getByRole('link', {name:'CI test PC',exact:true}).count(), await page.locator('body').innerText());
         await page.getByRole('link', {name:'CI test PC',exact:true}).first().click();
         await page.locator('[data-disk-chart]').first().waitFor({state:'attached'});
+        await page.waitForFunction(()=>{const el=document.querySelector('[data-disk-chart]');return el&&window.echarts?.getInstanceByDom(el)?.getOption().series[0].data.length===1;});
+        await page.getByRole('link',{name:'ГиБ',exact:true}).first().click();
+        await page.waitForFunction(()=>{const el=document.querySelector('[data-disk-chart]');return el&&JSON.parse(el.dataset.diskChart).unit==='gib';});
         assert.ok(await page.getByRole('link',{name:'365 дн.',exact:true}).count());
         const manage = '/plugins/advanceddashboard/front/manage.php';
         await page.goto(base + manage, { waitUntil: 'domcontentloaded' });
@@ -122,6 +125,24 @@ async function post(page, fields) {
         assert.deepEqual(catalog.advdash_builtin_critical.widgettype,['bigNumber']);
         assert.deepEqual(catalog.advdash_builtin_ranking.widgettype,['hbar','multipleNumber']);
         assert.ok(catalog.advdash_builtin_printers && catalog.advdash_builtin_ticket_days);
+        const results=await page.evaluate(async()=>{
+            const d=window.GLPI.Dashboard.getActiveDashboard();
+            const result={};
+            for(const [id,spec] of Object.entries(d.all_cards)){
+                if(!id.startsWith('advdash_builtin_'))continue;
+                const url=new URL('/ajax/dashboard.php',location.origin);
+                for(const [k,v] of Object.entries({action:'get_card',dashboard:d.current_name,card_id:id,'args[widgettype]':spec.widgettype[0],'args[color]':'#FAFAFA','args[force]':'1','args[limit]':'30'}))url.searchParams.set(k,v);
+                const res=await fetch(url,{headers:{'X-Requested-With':'XMLHttpRequest'}});
+                result[id]={status:res.status,html:await res.text()};
+            }
+            return result;
+        });
+        for(const [id,res] of Object.entries(results)){
+            assert.equal(res.status,200,id);
+            assert.ok(res.html.includes('dashboard-widget'),id+': '+res.html.slice(0,500));
+            assert.ok(!res.html.includes('card-error'),id);
+        }
+        assert.match(results.advdash_builtin_ranking.html,/CI test PC/);
         // Isolated plugin-originated grid item in the real page: no edits to the saved dashboard.
         await page.evaluate(() => {
             const item = document.createElement('div');

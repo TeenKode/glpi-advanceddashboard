@@ -11,6 +11,7 @@
         const instance = window.echarts.getInstanceByDom(chart);
         if (!instance || instance.isDisposed()) return;
         const w = chart.clientWidth, h = chart.clientHeight;
+        const id=chart.closest(selector)?.getAttribute('gs-id')||'';
         const prev = original.get(instance);
         const small = w < 420 || h < 180;
         const bucket = Math.round(w / 40) + ':' + small;
@@ -22,13 +23,35 @@
                 y: (option.yAxis || []).map(a => ({type:a.type, axisLabel:a.axisLabel || {}}))
             };
             const update = {};
+            const isDistribution=id.startsWith('advdash_builtin_distribution_');
+            const isFreshness=id.startsWith('advdash_builtin_freshness_');
+            if (isDistribution || isFreshness) {
+                // Explicit severity colors, not a random categorical palette.
+                const palette=isDistribution?['#2f855a','#ca8a04','#e76f18','#c53030','#718096']:['#2f855a','#718096'];
+                update.color=palette;
+                if ((option.series||[]).some(s=>s.type==='pie')) {
+                    update.legend={type:'scroll',orient:small?'horizontal':'vertical',left:small?'center':'right',top:small?'bottom':'middle',textStyle:{fontSize:small?10:12}};
+                    update.series=state.series.map(s=>({color:palette,center:small?['50%','42%']:['34%','50%'],radius:s.type==='pie'?['35%','65%']:undefined,label:{show:false}}));
+                    if(option.title?.length) update.title={left:small?'center':'34%',top:small?'36%':'center'};
+                }
+            }
             if (state.x.length) update.xAxis = state.x.map(a => a.type === 'category'
                 ? {axisLabel:{rotate:0,hideOverlap:true,overflow:'truncate',width:Math.max(45,Math.min(120,Math.floor(w/5))),fontSize:small?10:12}}
                 : {axisLabel:{hideOverlap:true,fontSize:small?10:12}});
             if (state.y.length) update.yAxis = state.y.map(a => a.type === 'category'
                 ? {axisLabel:{rotate:0,hideOverlap:true,overflow:'truncate',width:Math.max(48,Math.min(180,Math.floor(w*0.34))),fontSize:small?10:12}}
                 : {axisLabel:{hideOverlap:true,fontSize:small?10:12}});
-            update.series = state.series.map(s => ({label:{show:!small && Boolean(s.label),fontSize:small?10:12}}));
+            if (!update.series) update.series = state.series.map(s => ({label:{show:!small && Boolean(s.label),fontSize:small?10:12}}));
+            // Ranking and counter charts contain unrelated assets, not temporal observations.
+            // Keep the user's chosen widget, but avoid smooth interpolations for old sources.
+            if (state.x.some(a=>a.type==='category') && state.series.some(s=>s.type==='line')) {
+                update.series=update.series.map(s=>({...s,smooth:false}));
+            }
+            if (id.startsWith('advdash_builtin_ranking_') || id.startsWith('advdash_builtin_printers_')) {
+                update.grid={top:12,bottom:12,left:12,right:30,containLabel:true};
+                update.legend={show:false};
+                update.yAxis=(update.yAxis||[]).map((a,i)=>state.y[i].type==='category'?{...a,inverse:true}:a);
+            }
             state.bucket = bucket;
             original.set(instance,state);
             if (state.series.length) instance.setOption(update,{lazyUpdate:false,silent:true});
@@ -110,9 +133,14 @@
             if (!edit && type) {
                 width.value = small ? '4' : '8';
                 height.value = small ? '3' : '5';
+                // Defaults only for new cards; never reset a saved user's colors.
+                const legend=form.querySelector('[name="legend"][type="checkbox"]');
+                if(legend && (type==='bar'||type==='hbar'||type==='line')) legend.checked=false;
+                const labels=form.querySelector('[name="point_labels"][type="checkbox"]');
+                if(labels && type==='line') labels.checked=false;
             }
             const dashboard = window.GLPI?.Dashboard?.getActiveDashboard?.();
-            for (const [field,max] of [[width,dashboard?.cols || 26],[height,dashboard?.rows || 24]]) {
+            for (const [field,max] of [[width,dashboard?.cols || 26],[height,(dashboard?.grid?.opts?.maxRow || 25)-1]]) {
                 const input = panel.querySelector('[data-dimension="'+field.name+'"]');
                 input.max = String(max);
                 input.value = String(Math.max(1,Math.min(max,Number(field.value) || 1)));
