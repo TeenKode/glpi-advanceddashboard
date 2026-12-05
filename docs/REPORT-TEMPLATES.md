@@ -112,7 +112,7 @@ WITH readings AS (
          ) AS previous_pages
   FROM glpi_report_printer_counters
 )
-SELECT CONCAT(printer_name,' #',printer_id) AS printer,
+SELECT CONCAT(printer_name,' (',printer_id,')') AS printer,
        SUM(total_pages-previous_pages) AS observed_pages
 FROM readings
 WHERE observation_date >= CURRENT_DATE - INTERVAL 30 DAY

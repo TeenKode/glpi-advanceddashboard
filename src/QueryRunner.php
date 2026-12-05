@@ -33,6 +33,8 @@ final class QueryRunner
         $ms = max(100, min(self::STATEMENT_TIMEOUT_MS, $timeout ?? self::STATEMENT_TIMEOUT_MS));
         $key = hash('sha256', $sql . "\0" . $maxrows . "\0" . $ms);
         if (isset(self::$cache[$key])) {
+            error_log('[advanceddashboard] user=' . (int) \Session::getLoginUserID()
+                . ' query_sha256=' . hash('sha256', $sql) . ' status=cache_hit');
             return self::$cache[$key];
         }
         $pdo = ReportingConnection::connection();

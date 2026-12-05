@@ -48,7 +48,7 @@ suivant celles du cœur.
 
 ## Prérequis
 
-- GLPI **12.0** ou supérieur ;
+- GLPI **12.0.x** ;
 - plugin activé dans l'administration des plugins ;
 - le droit « Advanced Dashboards » sur le profil concerné (accordé automatiquement
   au profil Super-Admin à l'installation).
