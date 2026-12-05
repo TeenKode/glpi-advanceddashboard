@@ -154,3 +154,40 @@ jobs:
       - name: Remove test database
         if: always()
         run: docker rm -f glpi-ci-db || true
+
+  publish:
+    name: Publish verified main version
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'TeenKode/glpi-advanceddashboard'
+    needs: [checks, mariadb, glpi-install]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: advdash-main-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and publish version 1.1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n "s/^define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '\\(.*\\)');/\\1/p" setup.php)
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$VERSION" != '1.1.0' ]]; then exit 0; fi
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release already published; refusing to replace it."
+            exit 0
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "Tag already exists without a release; inspect before publishing."
+            exit 1
+          fi
+          grep -q "<num>$VERSION</num>" advanceddashboard.xml
+          ARCHIVE="glpi-advanceddashboard-$VERSION.tar.gz"
+          git archive --format=tar --prefix=advanceddashboard/ HEAD | gzip -9 > "$ARCHIVE"
+          sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+          tar -tzf "$ARCHIVE"
+          awk -v version="$VERSION" '/^## / {if(found) exit; if(index($0,"["version"]")>0) found=1; next} found {print}' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$VERSION" "$ARCHIVE" "$ARCHIVE.sha256" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md

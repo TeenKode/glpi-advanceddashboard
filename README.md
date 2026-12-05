@@ -103,3 +103,5 @@ GNU GPL v2 ou ultérieure (GPLv2+). Voir [`LICENSE`](LICENSE).
 For a fresh database setup, [docs/provision-reporting.sql](docs/provision-reporting.sql) provisions all four reporting views needed for the five templates. Replace the schema name and both password placeholders before executing as DBA.
 
 Computer state and organization cards group by GLPI state and entity IDs; they are inventory metadata, not live online/offline monitoring. Empty query results show a neutral no-data state rather than an error.
+
+The fork publishes milestone 1.1.0 from main only after the PHP, MariaDB and GLPI/browser CI jobs succeed. Release archives include a SHA-256 checksum.
