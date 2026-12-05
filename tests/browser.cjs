@@ -49,6 +49,8 @@ async function post(page, fields) {
         assert.notEqual(denied.result?.ok, true, 'user table is inaccessible');
         const deniedColumn = await post(page, {action:'preview_source',source_type:'sql',query:'SELECT serial FROM glpi_computers',advdash_csrf:token});
         assert.notEqual(deniedColumn.result?.ok,true,'unapproved column inaccessible');
+        const deniedStar = await post(page,{action:'preview_source',source_type:'sql',query:'SELECT * FROM glpi_computers',advdash_csrf:token});
+        assert.notEqual(deniedStar.result?.ok,true,'wildcard cannot expose unapproved columns');
         // Use the real UI button as well: verifies token propagation and rendering.
         await page.evaluate(() => {
             const select = document.querySelector('select[name=source_type]');
@@ -79,6 +81,11 @@ async function post(page, fields) {
         await page.locator('button[value=save]').click();
         await page.locator('#advdash-manage-result.alert-success').waitFor();
         assert.equal(await page.locator('#advdash-password').inputValue(), '');
+        await page.locator('#advdash-username').fill('advdash_excess');
+        await page.locator('#advdash-password').fill('test-only-ci-password');
+        await page.locator('button[value=save]').click();
+        await page.locator('#advdash-manage-result.alert-danger').waitFor();
+        assert.equal(await page.locator('#advdash-username').inputValue(),'advdash_direct','excess column grant rejected and config unchanged');
         for (const key of ['disks','computers','inventory','printers','tickets']) {
             await page.locator('form').filter({has: page.locator('input[name=template][value='+key+']')}).locator('button[value=template]').click();
             await page.waitForURL('**/dashboard.view.php*');
