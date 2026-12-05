@@ -47,10 +47,11 @@
             if (state.x.some(a=>a.type==='category') && state.series.some(s=>s.type==='line')) {
                 update.series=update.series.map(s=>({...s,smooth:false}));
             }
-            if (id.startsWith('advdash_builtin_ranking_') || id.startsWith('advdash_builtin_printers_')) {
+            const legacyRanking=id.startsWith('advdash_source_') && chart.closest('.g-chart')?.querySelector('.main-label')?.textContent.trim()==='Свободное место системных дисков, ГиБ';
+            if (legacyRanking || id.startsWith('advdash_builtin_ranking_') || id.startsWith('advdash_builtin_printers_')) {
                 update.grid={top:12,bottom:12,left:12,right:30,containLabel:true};
                 update.legend={show:false};
-                update.yAxis=(update.yAxis||[]).map((a,i)=>state.y[i].type==='category'?{...a,inverse:true}:a);
+                update.yAxis=(update.yAxis||[]).map((a,i)=>state.y[i].type==='category'?{...a,inverse:!id.startsWith('advdash_source_series_')}:a);
             }
             state.bucket = bucket;
             original.set(instance,state);

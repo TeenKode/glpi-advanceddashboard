@@ -69,6 +69,17 @@ class SourceProvider
         return null;
     }
 
+    /** GLPI flat bars keep the first N; multi-series bars keep the last N.
+     * Sort before building the series so the most urgent volumes survive either limit.
+     */
+    public static function sortDiskRanking(array $columns,array $rows,string $mode): array
+    {
+        $index=array_search('free_gib',$columns,true);
+        if ($index===false) return $rows;
+        usort($rows,static fn($a,$b)=>((float)$a[$index]<=>(float)$b[$index]) ?: strnatcasecmp((string)$a[0],(string)$b[0]));
+        return $mode==='series'?array_reverse($rows):$rows;
+    }
+
     public static function provide($source_id = null, $mode = 'flat', array $params = []): array
     {
         $mode  = in_array((string) $mode, ['flat', 'series'], true) ? (string) $mode : 'flat';
@@ -104,6 +115,7 @@ class SourceProvider
         if (in_array('free_gib',$data['columns'],true) && in_array('free_pct',$data['columns'],true)) {
             $options=['label_col'=>'computer_name','value_cols'=>['free_gib']];
             $label='Свободное место системных дисков, ГиБ';
+            $data['rows']=self::sortDiskRanking($data['columns'],$data['rows'],$mode);
         }
         if (str_contains(strtolower($sql),'select name,last_inventory_update from glpi_report_computers')) {
             $label='Компьютеры без свежей инвентаризации (дней, -1 — нет данных)';

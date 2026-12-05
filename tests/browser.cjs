@@ -172,6 +172,23 @@ async function post(page, fields) {
             const el=document.querySelector('[gs-id="advdash_ci_resize"]');
             window.echarts.getInstanceByDom(el.querySelector('.chart')).dispose(); el.remove();
         });
+        // Reproduce legacy horizontal multi-series chart: GLPI renders the last
+        // values at the top. The plugin must not invert that order a second time.
+        await page.evaluate(()=>{
+            const item=document.createElement('div');
+            item.className='grid-stack-item';
+            item.setAttribute('gs-id','advdash_source_series_123_test');
+            item.innerHTML='<div class="g-chart"><span class="main-label">Свободное место системных дисков, ГиБ</span><div class="chart" style="width:480px;height:300px;flex:none"></div></div>';
+            document.querySelector('.dashboard').appendChild(item);
+            const chart=window.echarts.init(item.querySelector('.chart'));
+            chart.setOption({xAxis:{type:'value'},yAxis:{type:'category',data:['PC-9','PC-0.08'],axisLabel:{rotate:30}},series:[{type:'bar',data:[9,0.08]}]});
+        });
+        await page.waitForFunction(()=>{
+            const el=document.querySelector('[gs-id="advdash_source_series_123_test"] .chart');
+            const axis=window.echarts.getInstanceByDom(el)?.getOption().yAxis[0];
+            return axis?.axisLabel.rotate===0 && axis.inverse===false;
+        });
+        await page.evaluate(()=>{const el=document.querySelector('[gs-id="advdash_source_series_123_test"]');window.echarts.getInstanceByDom(el.querySelector('.chart')).dispose();el.remove();});
         await page.goto(base + manage, {waitUntil:'domcontentloaded'});
         const definition = JSON.stringify({format:'advdash/1',name:'CI portable',cards:[{title:'CI computer total',type:'bignumber',sql:'SELECT COUNT(*) AS total FROM glpi_computers'}]});
         await page.locator('textarea[name=definition]').fill('not-json');
