@@ -9,6 +9,7 @@ $configDir = sys_get_temp_dir() . '/advdash-test-' . bin2hex(random_bytes(6));
 mkdir($configDir, 0700);
 define('GLPI_CONFIG_DIR', $configDir);
 require __DIR__ . '/../src/ReportingConnection.php';
+require __DIR__ . '/../src/DirectPolicy.php';
 
 function refused(callable $fn): bool {
     try { $fn(); return false; } catch (RuntimeException) { return true; }

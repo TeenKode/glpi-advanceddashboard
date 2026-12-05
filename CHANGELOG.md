@@ -1,3 +1,9 @@
+## [1.1.1]
+
+- Direct reporting against existing GLPI tables using exact column-level SELECT grants, no new database or views.
+- Built-in templates use inline CTE projections in direct mode. Legacy view mode remains compatible.
+- Verify approved columns, reject excess grants and test direct access in GLPI/browser CI.
+
 ## [1.1.0]
 
 - Web setup wizard: test and save restricted reporting account, display health, manage approved views.

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Dashboards 1.1.0\n"
+"Project-Id-Version: Advanced Dashboards 1.1.1\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2026-12-05 00:00+0000\n"
 "Last-Translator: TeenKode contributors\n"
@@ -685,3 +685,12 @@ msgstr "JSON содержит определения SQL, а не парамет
 
 msgid "An unexpected error occurred."
 msgstr "Произошла непредвиденная ошибка."
+
+msgid "Create the restricted database account first. Use column-level SELECT grants for direct access, or approved legacy views. Never use the main GLPI database account."
+msgstr "Сначала создайте ограниченную учётную запись. Для прямого доступа используйте права SELECT на отдельные столбцы либо ранее разрешённые представления. Не используйте основную учётную запись GLPI."
+
+msgid "Approved tables or views (comma separated)"
+msgstr "Разрешённые таблицы или представления (через запятую)"
+
+msgid "Templates create a new dashboard. Required table or view grants must exist first."
+msgstr "Шаблон создаёт новый дашборд. Сначала выдайте права на необходимые таблицы или представления."

@@ -61,17 +61,17 @@ if ($message !== '') {
     echo '<div id="advdash-manage-result" class="alert alert-'.($success?'success':'danger').'">'.$h($message).'</div>';
 }
 echo '<div class="card p-3 mb-3"><h3>'.$h($t('Reporting connection')).'</h3><p>'
-    .$h($t('Create the restricted database account and approved views first. Never use the main GLPI database account.')).'</p>'
+    .$h($t('Create the restricted database account first. Use column-level SELECT grants for direct access, or approved legacy views. Never use the main GLPI database account.')).'</p>'
     .'<p id="advdash-connection-status">'.($connected?$h($t('Connection and permissions verified.')):$h($t('Reporting connection is not configured or invalid.'))).'</p>';
 echo '<form method="post" action="manage.php" autocomplete="off">'.Access::csrfField();
-foreach (['socket'=>'Unix socket','database'=>'Reporting database','username'=>'Database username','password'=>'Database password','tables'=>'Approved views (comma separated)'] as $key=>$label) {
+foreach (['socket'=>'Unix socket','database'=>'Reporting database','username'=>'Database username','password'=>'Database password','tables'=>'Approved tables or views (comma separated)'] as $key=>$label) {
     $value = $key === 'password' ? '' : ($key === 'tables' ? implode(', ', $c[$key]) : $c[$key]);
     echo '<label class="form-label mt-2" for="advdash-'.$key.'">'.$h($t($label)).'</label><input class="form-control" id="advdash-'.$key.'" name="'.$key.'" type="'.($key==='password'?'password':'text').'" value="'.$h($value).'" '.($key==='password'?'autocomplete="new-password"':'required').'>';
 }
 echo '<p class="form-text">'.$h($t('Leave the password blank to keep it for an unchanged connection.')).'</p>';
 echo '<button class="btn btn-secondary me-2" name="action" value="test">'.$h($t('Test connection')).'</button><button class="btn btn-primary" name="action" value="save">'.$h($t('Save settings')).'</button>';
 Html::closeForm();
-echo '</div><div class="card p-3 mb-3"><h3>'.$h($t('Dashboard templates')).'</h3><p>'.$h($t('Templates create a new dashboard. Required reporting views must exist first.')).'</p>';
+echo '</div><div class="card p-3 mb-3"><h3>'.$h($t('Dashboard templates')).'</h3><p>'.$h($t('Templates create a new dashboard. Required table or view grants must exist first.')).'</p>';
 foreach (DashboardTemplates::catalog() as $key=>$template) {
     $ready = $connected && !array_diff($template['views'], $c['tables']);
     echo '<form method="post" action="manage.php" class="mb-3">'.Access::csrfField().'<input type="hidden" name="template" value="'.$h($key).'"><strong>'.$h($template['name']).'</strong><div class="text-secondary">'.$h(implode(', ', $template['views'])).'</div><button class="btn btn-sm btn-primary" name="action" value="template" '.($ready?'':'disabled').'>'.$h($t('Create dashboard')).'</button>';

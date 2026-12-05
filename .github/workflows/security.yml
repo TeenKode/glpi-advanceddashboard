@@ -109,7 +109,7 @@ jobs:
             -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='glpi_ci' AND TABLE_NAME IN ('glpi_plugin_advanceddashboard_sources','glpi_plugin_advanceddashboard_cards','glpi_plugin_advanceddashboard_dashboards')" | grep -qx 3
           docker exec glpi-ci-db mariadb -N -B -uroot -ptest-only-root-password glpi_ci \
             -e "SELECT COUNT(*) FROM glpi_plugin_advanceddashboard_sources" | grep -qx 0
-      - name: Prepare real reporting view
+      - name: Prepare direct reporting grants
         run: |
           docker exec -i glpi-ci-db mariadb -uroot -ptest-only-root-password <<'SQL'
           INSERT INTO glpi_ci.glpi_computers (name,entities_id) VALUES ('CI test PC',0),('<img src=x onerror=window.__advdashXss=1>',0);
@@ -122,11 +122,17 @@ jobs:
             ('Printer',@printer,CURRENT_DATE - INTERVAL 2 DAY,100),('Printer',@printer,CURRENT_DATE - INTERVAL 1 DAY,125);
           INSERT INTO glpi_ci.glpi_tickets (name,date_creation,status) VALUES ('CI ticket',NOW(),1);
           SQL
-          sed -e 's/ON glpi\./ON glpi_ci./g' -e 's/FROM glpi\./FROM glpi_ci./g' -e 's/JOIN glpi\./JOIN glpi_ci./g' \
-            -e 's/REPLACE_READER_PASSWORD/test-only-ci-password/g' -e 's/REPLACE_DEFINER_PASSWORD/test-only-definer-password/g' \
+          sed -e 's/ON glpi\./ON glpi_ci./g' \
+            -e 's/REPLACE_READER_PASSWORD/test-only-ci-password/g' \
             docs/provision-reporting.sql | docker exec -i glpi-ci-db mariadb -uroot -ptest-only-root-password
+          # The candidate has the correct allowlist plus an extra sensitive column.
+          sed -e 's/ON glpi\./ON glpi_ci./g' -e 's/advdash_direct/advdash_excess/g' \
+            -e 's/REPLACE_READER_PASSWORD/test-only-ci-password/g' \
+            docs/provision-reporting.sql | docker exec -i glpi-ci-db mariadb -uroot -ptest-only-root-password
+          docker exec glpi-ci-db mariadb -uroot -ptest-only-root-password \
+            -e "GRANT SELECT (serial) ON glpi_ci.glpi_computers TO 'advdash_excess'@'localhost'"
           umask 077
-          printf '{"socket":"%s/glpi-socket/mysqld.sock","database":"advdash_reporting","username":"advdash_reader","password":"test-only-ci-password","tables":["glpi_report_computers","glpi_report_disks","glpi_report_printer_counters","glpi_report_tickets"]}\n' "$RUNNER_TEMP" > "$RUNNER_TEMP/glpi/config/advanceddashboard-reporting.json"
+          printf '{"socket":"%s/glpi-socket/mysqld.sock","database":"glpi_ci","username":"advdash_direct","password":"test-only-ci-password","tables":["glpi_computers","glpi_items_disks","glpi_printers","glpi_printerlogs","glpi_tickets"]}\n' "$RUNNER_TEMP" > "$RUNNER_TEMP/glpi/config/advanceddashboard-reporting.json"
       - name: Browser security and preview smoke tests
         run: |
           npm install --no-save --no-package-lock playwright
@@ -148,6 +154,8 @@ jobs:
             sleep 1
           done
           node tests/browser.cjs
+          docker exec glpi-ci-db mariadb -N -B -uroot -ptest-only-root-password -e "SELECT COUNT(*) FROM information_schema.VIEWS WHERE TABLE_SCHEMA='glpi_ci' AND TABLE_NAME LIKE 'glpi_report_%'" | grep -qx 0
+          docker exec glpi-ci-db mariadb -N -B -uroot -ptest-only-root-password -e "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='advdash_reporting'" | grep -qx 0
       - name: Show web server log on failure
         if: failure()
         run: tail -n 100 "$RUNNER_TEMP/glpi-web.log" || true
@@ -167,14 +175,14 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
-      - name: Build and publish version 1.1.0
+      - name: Build and publish version 1.1.1
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           VERSION=$(sed -n "s/^define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '\\(.*\\)');/\\1/p" setup.php)
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          if [[ "$VERSION" != '1.1.0' ]]; then exit 0; fi
+          if [[ "$VERSION" != '1.1.1' ]]; then exit 0; fi
           if gh release view "$VERSION" >/dev/null 2>&1; then
             echo "Release already published; refusing to replace it."
             exit 0

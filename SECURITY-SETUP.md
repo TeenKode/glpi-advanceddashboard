@@ -1,3 +1,7 @@
+# Direct mode (recommended for 1.1.1)
+
+Run `docs/provision-reporting.sql` as DBA after replacing `glpi` with the actual schema and `REPLACE_READER_PASSWORD` with a random password. Configure user `advdash_direct`, that schema, the local socket, and the five tables: glpi_computers, glpi_items_disks, glpi_printers, glpi_printerlogs, glpi_tickets. The plugin checks exact per-column grants; full table SELECT, excess columns, other tables, write grants and mixed direct/view configurations are refused. No DDL is run on GLPI's core tables. Existing GLPI plugin tables are still required. Legacy view instructions below use `docs/provision-views-legacy.sql` instead of the direct script. Recreate built-in dashboards when switching modes; custom queries need manual adjustment. No previous account or view is automatically removed.
+
 # Reporting database configuration
 
 The fork intentionally fails closed. Reports run only for authenticated global
@@ -64,4 +68,6 @@ Fresh installations no longer create demo sources. Existing source definitions a
 
 Open Tools → Advanced Dashboards → Dashboard setup. Enter the local socket, reporting schema, restricted reader and approved views. Test validates the grants without writing; Save validates again and atomically writes the existing protected JSON path with mode 0600. Password is never sent back to the browser. A read-only config directory is supported via the documented offline file; do not make the entire GLPI installation writable. Always use HTTPS outside local test environments. Templates require DBA-provisioned views; import/export transfers definitions only, not credentials or result rows. Treat imported SQL and Markdown as trusted administrator content.
 
-For all five templates, use docs/provision-reporting.sql on a fresh reporting schema, with your GLPI schema and real random passwords. Enter the four view names in the setup wizard: glpi_report_computers, glpi_report_disks, glpi_report_printer_counters, glpi_report_tickets. The file is not an upgrade script; do not run blindly against an existing reporting schema.
+For all five templates, use docs/provision-views-legacy.sql on a fresh reporting schema, with your GLPI schema and real random passwords. Enter the four view names in the setup wizard: glpi_report_computers, glpi_report_disks, glpi_report_printer_counters, glpi_report_tickets. The file is not an upgrade script; do not run blindly against an existing reporting schema.
+
+Direct-mode helper: `bash docs/provision-direct.sh YOUR_GLPI_DATABASE`. Run on the database host with an authorized local MariaDB administrative login; the helper creates only a fresh user and grants. If the account already exists it aborts. The output contains a password, so keep it private.

@@ -1,3 +1,7 @@
+# Version 1.1.1 — direct reporting
+
+For new setups use `docs/provision-reporting.sql`: creates only a restricted MariaDB login and column-level grants on five existing GLPI tables. No new schema or views, no changes to core table structures. The plugin still needs its own three ordinary GLPI plugin tables. Configure the reader and the five table names in Dashboard setup. Existing view-based setups remain supported; saved custom SQL referencing old views must be adapted if switching modes.
+
 # Version 1.1.0
 
 Open Tools → Advanced Dashboards → Dashboard setup. First provision the restricted database account and views using [SECURITY-SETUP.md](SECURITY-SETUP.md). Test and save the connection, then create a template or import/export JSON. The web service must be able to write the protected GLPI config directory to save settings; otherwise provision the JSON file offline. No privileged database account is ever accepted.
@@ -100,8 +104,11 @@ suivant celles du cœur.
 
 GNU GPL v2 ou ultérieure (GPLv2+). Voir [`LICENSE`](LICENSE).
 
-For a fresh database setup, [docs/provision-reporting.sql](docs/provision-reporting.sql) provisions all four reporting views needed for the five templates. Replace the schema name and both password placeholders before executing as DBA.
+For a legacy view-based setup, [docs/provision-views-legacy.sql](docs/provision-views-legacy.sql) provisions all four reporting views needed for the five templates. Replace the schema name and both password placeholders before executing as DBA.
 
 Computer state and organization cards group by GLPI state and entity IDs; they are inventory metadata, not live online/offline monitoring. Empty query results show a neutral no-data state rather than an error.
 
 The fork publishes milestone 1.1.0 from main only after the PHP, MariaDB and GLPI/browser CI jobs succeed. Release archives include a SHA-256 checksum.
+
+### Direct provisioning helper
+On the MariaDB host, as DBA/root, run `bash docs/provision-direct.sh YOUR_GLPI_DATABASE` from the installed plugin directory. It checks for the five existing GLPI tables and refuses an existing reader account. It prints the generated password for the setup wizard. No schema, view or core table DDL is issued. If a grant fails, inspect the account before retrying. Do not run with shell tracing enabled.
