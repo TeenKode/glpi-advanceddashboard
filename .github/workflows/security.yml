@@ -13,6 +13,7 @@ jobs:
           php tests/security.php
           php tests/disks.php
           node --check public/js/advdash.js
+          node --check public/js/native-dashboards.js
           command -v msgfmt >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y gettext)
           msgfmt --check --check-format -o /tmp/ru_RU.mo locales/ru_RU.po
           msgunfmt --no-wrap locales/ru_RU.mo -o /tmp/ru_RU-committed.po
@@ -179,14 +180,13 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
-      - name: Build and publish version 1.2.0
+      - name: Build and publish verified version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           VERSION=$(sed -n "s/^define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '\\(.*\\)');/\\1/p" setup.php)
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          if [[ "$VERSION" != '1.2.0' ]]; then exit 0; fi
           if gh release view "$VERSION" >/dev/null 2>&1; then
             echo "Release already published; refusing to replace it."
             exit 0

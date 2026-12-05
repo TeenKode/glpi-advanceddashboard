@@ -37,7 +37,7 @@ use GlpiPlugin\Advanceddashboard\Dashboard;
 use GlpiPlugin\Advanceddashboard\Profile;
 use GlpiPlugin\Advanceddashboard\Source;
 
-define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '1.2.1');
+define('PLUGIN_ADVANCEDDASHBOARD_VERSION', '1.3.0');
 
 // Minimal GLPI version, inclusive
 define('PLUGIN_ADVANCEDDASHBOARD_MIN_GLPI', '12.0.0');
@@ -58,7 +58,7 @@ function plugin_init_advanceddashboard()
     // the "Tools" menu: the dashboards themselves.
     $PLUGIN_HOOKS[Hooks::MENU_TOADD]['advanceddashboard'] = [
         'config' => Source::class,
-        'tools'  => [Dashboard::class],
+        'tools'  => [Dashboard::class, \GlpiPlugin\Advanceddashboard\DiskMenu::class],
     ];
 
     // Rights of the plugin, editable in a tab of the profiles.

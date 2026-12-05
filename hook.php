@@ -154,6 +154,7 @@ function plugin_advanceddashboard_uninstall()
         }
     }
 
+    Config::deleteConfigurationValues(\GlpiPlugin\Advanceddashboard\DiskPolicy::CONTEXT, ['disk_policy']);
     CronTask::unregister('advanceddashboard');
     ProfileRight::deleteProfileRights([Dashboard::$rightname]);
 
@@ -186,6 +187,8 @@ function plugin_advanceddashboard_dashboard_cards($parm = null)
     if (!\GlpiPlugin\Advanceddashboard\Access::read()) {
         return $cards;
     }
+
+    $cards = array_merge($cards, \GlpiPlugin\Advanceddashboard\NativeDiskCards::catalog());
 
     // The hook is called several times per request by the core.
     static $own_cards = null;

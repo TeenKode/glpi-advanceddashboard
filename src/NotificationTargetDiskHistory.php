@@ -5,7 +5,7 @@ final class NotificationTargetDiskHistory extends \NotificationTarget
 {
     public function getEvents()
     {
-        return ['disk85'=>'Заполнение диска: 85%', 'disk90'=>'Заполнение диска: 90%', 'disk95'=>'Заполнение диска: 95%'];
+        return ['disk85'=>'Заполнение диска: предупреждение', 'disk90'=>'Заполнение диска: высокий уровень', 'disk95'=>'Заполнение диска: критический уровень'];
     }
 
     public function getTags()

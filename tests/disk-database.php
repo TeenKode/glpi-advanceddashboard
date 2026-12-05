@@ -18,6 +18,7 @@ class DBConnection {
     public static function getDefaultCollation() { return 'utf8mb4_unicode_ci'; }
 }
 require __DIR__.'/../src/DiskHistory.php';
+require __DIR__.'/../src/DiskPolicy.php';
 use GlpiPlugin\Advanceddashboard\DiskHistory as D;
 $pdo = new PDO('mysql:unix_socket='.getenv('ADVDASH_TEST_SOCKET').';dbname=glpi_private','root','test-only-root-password',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $DB = new class($pdo) {

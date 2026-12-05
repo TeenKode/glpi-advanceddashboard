@@ -88,12 +88,12 @@ final class DiskHistory extends \CommonDBTM
                 AND h.inventory_at=c.last_inventory_update AND h.inventory_at >= NOW()-INTERVAL 7 DAY
             ORDER BY h.id LIMIT 500");
         if (!$result) { throw new \RuntimeException('Disk notification query failed'); }
+        $policy=DiskPolicy::load();
         while ($row = $DB->fetchAssoc($result)) {
             $id=(int)$row['id'];
-            $used=self::percent((int)$row['total_mib'],(int)$row['free_mib']);
-            $previous=self::percent((int)$row['previous_total'],(int)$row['previous_free']);
-            $level=self::level($used ?? 0);
-            if ($level > self::level($previous ?? 0) && !empty($CFG_GLPI['use_notifications'])) {
+            $level=DiskPolicy::excluded($row,$policy)?0:DiskPolicy::level($row,$policy);
+            $previous=(int)$row['previous_total']>0 ? DiskPolicy::level(['total_mib'=>$row['previous_total'],'free_mib'=>$row['previous_free']],$policy):0;
+            if ($level > $previous && !empty($CFG_GLPI['use_notifications'])) {
                 $item=new self();
                 $item->getFromResultSet($row);
                 // GLPI routes the event using the computer's actual entity. No
