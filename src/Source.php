@@ -72,6 +72,16 @@ class Source extends CommonDBTM
         return 'ti ti-database';
     }
 
+    public static function canView(): bool
+    {
+        return Access::read();
+    }
+
+    public static function canUpdate(): bool
+    {
+        return Access::edit();
+    }
+
     public static function canCreate(): bool
     {
         return static::canUpdate();
@@ -412,6 +422,11 @@ class Source extends CommonDBTM
     public function getData(int $maxrows = self::MAX_ROWS): array
     {
         try {
+            Access::requireRead();
+            if ((int) $this->fields['is_active'] !== 1 || (int) $this->fields['is_deleted'] === 1
+                || !$this->can($this->getID(), READ)) {
+                throw new \RuntimeException(__('Data source unavailable.', 'advanceddashboard'));
+            }
             $result = QueryRunner::run($this->getSql(), $maxrows);
             $result['error'] = null;
             return $result;
@@ -484,6 +499,7 @@ class Source extends CommonDBTM
             $editors_html = (string) ob_get_clean();
         }
 
+        echo Access::csrfField();
         TemplateRenderer::getInstance()->display('@advanceddashboard/source.form.html.twig', [
             'item'         => $this,
             'params'       => $options + ['canedit' => $canedit],

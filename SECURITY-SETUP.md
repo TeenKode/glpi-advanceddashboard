@@ -1,0 +1,61 @@
+# Reporting database configuration
+
+The fork intentionally fails closed. Reports run only for authenticated global
+administrators (configuration UPDATE, root entity selected, all entities visible,
+and plugin READ; arbitrary query preview and configuration also require UPDATE).
+This is a global report tool, not an entity-filtered reporting engine.
+
+On a staging instance, use a DBA account to create a dedicated reporting schema
+and SQL SECURITY DEFINER views containing ONLY approved columns and rows. Use
+a restricted, non-administrative view definer with only the required base-table
+SELECT grants. Example (replace database names and credentials):
+
+~~~sql
+CREATE DATABASE advdash_reporting CHARACTER SET utf8mb4;
+CREATE USER 'advdash_reader'@'localhost' IDENTIFIED BY 'REPLACE_WITH_RANDOM_PASSWORD';
+CREATE USER 'advdash_view_definer'@'localhost' IDENTIFIED BY 'REPLACE_WITH_ANOTHER_RANDOM_PASSWORD' ACCOUNT LOCK;
+GRANT SELECT (id,name,entities_id,is_deleted) ON glpi.glpi_computers TO 'advdash_view_definer'@'localhost';
+CREATE DEFINER='advdash_view_definer'@'localhost' SQL SECURITY DEFINER VIEW advdash_reporting.glpi_report_computers AS
+ SELECT id,name,entities_id FROM glpi.glpi_computers WHERE is_deleted=0;
+GRANT SELECT ON advdash_reporting.glpi_report_computers TO 'advdash_reader'@'localhost';
+SHOW GRANTS FOR 'advdash_reader'@'localhost';
+~~~
+
+Never grant SELECT on the full GLPI database, global privileges, FILE, EXECUTE,
+write privileges or roles carrying them. The account must not be GLPI's main
+database user. Grant individual reporting views only. SQL filtering is defense
+in depth, not the authorization boundary. Metadata is limited to the configured
+allowlist; raw SQL is ultimately restricted by database grants. Existing reports
+and demo sources referring to base tables need migration to approved views.
+
+Create `advanceddashboard-reporting.json` in GLPI_CONFIG_DIR (outside
+the public web root), readable by the PHP service account only (0600 or 0640
+with the appropriate owner/group). Never commit this file.
+
+~~~json
+{
+  "socket": "/run/mysqld/mysqld.sock",
+  "database": "advdash_reporting",
+  "username": "advdash_reader",
+  "password": "REPLACE_WITH_RANDOM_PASSWORD",
+  "tables": ["glpi_report_computers"]
+}
+~~~
+
+Requires PHP 8.3+ and pdo_mysql, MariaDB or MySQL with server-side SELECT
+timeouts, and a local Unix socket. A remote database is not yet supported.
+The PHP error log contains user ID, SQL SHA-256, result status and duration;
+no raw query or result data. Review logs and rotate them. The result cache is
+request-local; refresh intervals below 60 seconds are disabled.
+
+Before production, test with a database copy: no-config behavior; view queries;
+attempted writes and denied base-table reads; restricted and anonymous users;
+read-only profile cannot preview arbitrary SQL; CSRF; native dashboards;
+malicious labels and Markdown; performance and upgrade from 1.0.0. No automatic
+migration of old queries to reporting views is performed.
+
+The reporting connection validates SHOW GRANTS and refuses accounts with roles, database-wide or global SELECT, additional grants, grant/admin options, or access to base tables. Each configured name must correspond to an actual view and an individual SELECT grant. Chart labels neutralize HTML delimiters and links are limited to same-origin root-relative paths. Full browser-level XSS/CSRF testing remains a release requirement.
+
+The CI suite starts an isolated MariaDB 11.4 container with synthetic data to exercise both valid and excessive grants, metadata restrictions, write denial and result limits. This does not substitute for testing the full GLPI application.
+
+Fresh installations no longer create demo sources. Existing source definitions are left untouched on upgrade and must be adjusted to approved reporting views. See [report templates](docs/REPORT-TEMPLATES.md).

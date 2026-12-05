@@ -1,0 +1,151 @@
+name: Security smoke tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          php --version
+          find . -name '*.php' -print0 | xargs -0 -n1 php -l
+          php tests/security.php
+          node --check public/js/advdash.js
+          command -v msgfmt >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y gettext)
+          msgfmt --check --check-format -o /tmp/ru_RU.mo locales/ru_RU.po
+          msgunfmt --no-wrap locales/ru_RU.mo -o /tmp/ru_RU-committed.po
+          msgfmt --check --check-format -o /tmp/ru_RU-rebuilt.mo /tmp/ru_RU-committed.po
+          cmp /tmp/ru_RU.mo /tmp/ru_RU-rebuilt.mo
+  mariadb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start isolated MariaDB 11.4
+        run: |
+          php -m | grep -qi pdo_mysql || (sudo apt-get update -qq && sudo apt-get install -y php-mysql)
+          mkdir -p "$RUNNER_TEMP/advdash-socket"
+          docker run --name advdash-db -d \
+            -e MARIADB_ROOT_PASSWORD=test-only-root-password \
+            -v "$RUNNER_TEMP/advdash-socket:/run/mysqld" mariadb:11.4
+          for i in $(seq 1 60); do
+            if docker exec advdash-db mariadb -h127.0.0.1 -uroot -ptest-only-root-password -e 'SELECT 1' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs advdash-db
+          exit 1
+      - name: Prepare isolated fixtures
+        run: |
+          docker exec -i advdash-db mariadb -uroot -ptest-only-root-password <<'SQL'
+          CREATE DATABASE glpi_private;
+          CREATE DATABASE advdash_reporting;
+          CREATE TABLE glpi_private.computers (id INT PRIMARY KEY, name VARCHAR(50));
+          INSERT INTO glpi_private.computers VALUES (1,'PC-01'),(2,'PC-02');
+          CREATE TABLE glpi_private.secrets (secret VARCHAR(50));
+          INSERT INTO glpi_private.secrets VALUES ('dummy-private-value');
+          CREATE USER 'advdash_reader'@'localhost' IDENTIFIED BY 'test-only-ci-password';
+          CREATE USER 'advdash_bad'@'localhost' IDENTIFIED BY 'test-only-ci-password';
+          CREATE USER 'advdash_definer'@'localhost' IDENTIFIED BY 'test-only-definer-password';
+          GRANT SELECT ON glpi_private.computers TO 'advdash_definer'@'localhost';
+          CREATE DEFINER='advdash_definer'@'localhost' SQL SECURITY DEFINER VIEW advdash_reporting.glpi_report_computers AS SELECT id,name FROM glpi_private.computers;
+          GRANT SELECT ON advdash_reporting.glpi_report_computers TO 'advdash_reader'@'localhost';
+          GRANT SELECT ON advdash_reporting.glpi_report_computers TO 'advdash_bad'@'localhost';
+          GRANT SELECT ON glpi_private.* TO 'advdash_bad'@'localhost';
+          SQL
+      - name: Verify real database permissions and limits
+        run: |
+          export ADVDASH_TEST_SOCKET="$RUNNER_TEMP/advdash-socket/mysqld.sock"
+          php tests/database.php
+          ADVDASH_TEST_BAD=1 php tests/database.php
+      - name: Remove isolated database
+        if: always()
+        run: docker rm -f advdash-db || true
+
+  glpi-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, mysqli, pdo_mysql, simplexml, zip, bz2
+          coverage: none
+      - name: Start clean GLPI database
+        run: |
+          mkdir -p "$RUNNER_TEMP/glpi-socket"
+          docker run --name glpi-ci-db -d \
+            -e MARIADB_ROOT_PASSWORD=test-only-root-password \
+            -e MARIADB_DATABASE=glpi_ci \
+            -e MARIADB_USER=glpi_ci \
+            -e MARIADB_PASSWORD=test-only-glpi-password \
+            -v "$RUNNER_TEMP/glpi-socket:/run/mysqld" \
+            -p 127.0.0.1:3307:3306 mariadb:11.4
+          for i in $(seq 1 60); do
+            if docker exec glpi-ci-db mariadb -h127.0.0.1 -uroot -ptest-only-root-password -e 'SELECT 1' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs glpi-ci-db
+          exit 1
+      - name: Install GLPI 12.0.3 and plugin
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/glpi-project/glpi/releases/download/12.0.3/glpi-12.0.3.tgz \
+            -o "$RUNNER_TEMP/glpi.tgz"
+          tar -xzf "$RUNNER_TEMP/glpi.tgz" -C "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/glpi/plugins/advanceddashboard"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/glpi/plugins/advanceddashboard"
+          cd "$RUNNER_TEMP/glpi"
+          php bin/console db:install --no-interaction --db-host=127.0.0.1 --db-port=3307 --db-name=glpi_ci --db-user=glpi_ci --db-password=test-only-glpi-password
+          php bin/console plugin:install --no-interaction --username=glpi advanceddashboard
+          php bin/console plugin:activate --no-interaction advanceddashboard
+          php bin/console plugin:list --no-interaction
+      - name: Verify installed plugin schema and no unrestricted demo sources
+        run: |
+          docker exec glpi-ci-db mariadb -N -B -uroot -ptest-only-root-password glpi_ci \
+            -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='glpi_ci' AND TABLE_NAME IN ('glpi_plugin_advanceddashboard_sources','glpi_plugin_advanceddashboard_cards','glpi_plugin_advanceddashboard_dashboards')" | grep -qx 3
+          docker exec glpi-ci-db mariadb -N -B -uroot -ptest-only-root-password glpi_ci \
+            -e "SELECT COUNT(*) FROM glpi_plugin_advanceddashboard_sources" | grep -qx 0
+      - name: Prepare real reporting view
+        run: |
+          docker exec -i glpi-ci-db mariadb -uroot -ptest-only-root-password <<'SQL'
+          INSERT INTO glpi_ci.glpi_computers (name,entities_id) VALUES ('CI test PC',0),('<img src=x onerror=window.__advdashXss=1>',0);
+          CREATE DATABASE advdash_reporting;
+          CREATE USER 'advdash_reader'@'localhost' IDENTIFIED BY 'test-only-ci-password';
+          CREATE USER 'advdash_definer'@'localhost' IDENTIFIED BY 'test-only-definer-password';
+          GRANT SELECT (id,name) ON glpi_ci.glpi_computers TO 'advdash_definer'@'localhost';
+          CREATE DEFINER='advdash_definer'@'localhost' SQL SECURITY DEFINER VIEW advdash_reporting.glpi_report_computers AS SELECT id,name FROM glpi_ci.glpi_computers;
+          GRANT SELECT ON advdash_reporting.glpi_report_computers TO 'advdash_reader'@'localhost';
+          SQL
+          umask 077
+          printf '{"socket":"%s/glpi-socket/mysqld.sock","database":"advdash_reporting","username":"advdash_reader","password":"test-only-ci-password","tables":["glpi_report_computers"]}\n' "$RUNNER_TEMP" > "$RUNNER_TEMP/glpi/config/advanceddashboard-reporting.json"
+      - name: Browser security and preview smoke tests
+        run: |
+          npm install --no-save --no-package-lock playwright
+          cat > "$RUNNER_TEMP/glpi/ci-router.php" <<'PHP'
+          <?php
+          $public = __DIR__ . '/public';
+          $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+          $file = realpath($public . $path);
+          if ($file !== false && str_starts_with($file, $public . '/') && is_file($file) && !str_ends_with($file, '.php')) {
+              return false;
+          }
+          $_SERVER['SCRIPT_FILENAME'] = $public . '/index.php';
+          $_SERVER['SCRIPT_NAME'] = '/index.php';
+          require $public . '/index.php';
+          PHP
+          (cd "$RUNNER_TEMP/glpi" && php -S 127.0.0.1:8080 -t public ci-router.php) > "$RUNNER_TEMP/glpi-web.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/browser.cjs
+      - name: Show web server log on failure
+        if: failure()
+        run: tail -n 100 "$RUNNER_TEMP/glpi-web.log" || true
+      - name: Remove test database
+        if: always()
+        run: docker rm -f glpi-ci-db || true

@@ -121,12 +121,8 @@ function plugin_advanceddashboard_install()
         ProfileRight::addProfileRights([Dashboard::$rightname]);
     }
 
-    // Demo content, only when the plugin has no data source yet. Inserted
-    // with raw SQL: the freshly added profile rights are not yet loaded in
-    // the current session, so CommonDBTM::add() would be refused.
-    if (countElementsInTable(Source::getTable()) === 0) {
-        plugin_advanceddashboard_create_demo_content();
-    }
+    // Do not seed reports that read the primary database. The administrator
+    // configures approved reporting views before creating any sources.
 
     // Load the new right in the session of the current user, so the menu
     // entries are available right after the activation (no logout needed).
@@ -136,100 +132,6 @@ function plugin_advanceddashboard_install()
     }
 
     return true;
-}
-
-/**
- * Create a demo dashboard with two visual sources and their cards.
- *
- * @return void
- */
-function plugin_advanceddashboard_create_demo_content()
-{
-    global $DB;
-
-    $now = date('Y-m-d H:i:s');
-
-    $refused_status = array_unique(array_merge(
-        \Ticket::getSolvedStatusArray(),
-        \Ticket::getClosedStatusArray()
-    ));
-
-    // Note: DBmysql::insert() returns true, not the new id: insertId() is
-    // required to link the demo cards to the right sources/dashboard.
-    $DB->insert(Source::getTable(), [
-        'name'          => __('Tickets by status', 'advanceddashboard'),
-        'comment'       => __('Demo source built with the visual editor', 'advanceddashboard'),
-        'source_type'   => Source::TYPE_VISUAL,
-        'visual_config' => json_encode([
-            'table'   => 'glpi_tickets',
-            'columns' => [
-                ['col' => 'status', 'fn' => '', 'fmt' => ''],
-                ['col' => 'id', 'fn' => 'COUNT', 'fmt' => ''],
-            ],
-            'where'   => [
-                ['col' => 'is_deleted', 'op' => '=', 'val' => '0'],
-                ['col' => 'status', 'op' => 'NOT IN', 'val' => implode(',', $refused_status)],
-            ],
-            'order'   => [['col' => 'COUNT_id', 'dir' => 'DESC']],
-            'limit'   => 30,
-        ], JSON_UNESCAPED_UNICODE),
-        'date_mod'      => $now,
-        'date_creation' => $now,
-    ]);
-    $id_status = (int) $DB->insertId();
-
-    $DB->insert(Source::getTable(), [
-        'name'          => __('Created tickets per day (last 30 days)', 'advanceddashboard'),
-        'comment'       => __('Demo source with a date grouping (time series)', 'advanceddashboard'),
-        'source_type'   => Source::TYPE_VISUAL,
-        'visual_config' => json_encode([
-            'table'   => 'glpi_tickets',
-            'columns' => [
-                ['col' => 'date_creation', 'fn' => '', 'fmt' => 'day'],
-                ['col' => 'id', 'fn' => 'COUNT', 'fmt' => ''],
-            ],
-            'where'   => [
-                ['col' => 'is_deleted', 'op' => '=', 'val' => '0'],
-                ['col' => 'date_creation', 'op' => '>=', 'val' => '__last30days__'],
-            ],
-            'order'   => [['col' => 'date_creation_day', 'dir' => 'ASC']],
-            'limit'   => 100,
-        ], JSON_UNESCAPED_UNICODE),
-        'date_mod'      => $now,
-        'date_creation' => $now,
-    ]);
-    $id_dates = (int) $DB->insertId();
-
-    $DB->insert(Dashboard::getTable(), [
-        'name'          => __('Example — Advanced Dashboards', 'advanceddashboard'),
-        'comment'       => __('Demo dashboard created at the plugin installation', 'advanceddashboard'),
-        'date_mod'      => $now,
-        'date_creation' => $now,
-    ]);
-    $id_dash = (int) $DB->insertId();
-
-    $cards = [
-        [$id_status, 'hbar', 0, 0, 6, 4, json_encode(['legend' => 0])],
-        [$id_status, 'donut', 6, 0, 6, 4, null],
-        [$id_dates, 'multiarea', 0, 4, 12, 5, null],
-    ];
-    foreach ($cards as [$sources_id, $widgettype, $x, $y, $w, $h, $options]) {
-        $DB->insert(Card::getTable(), [
-            'dashboards_id' => $id_dash,
-            'sources_id'    => $sources_id,
-            'widgettype'    => $widgettype,
-            'title'         => $widgettype === 'multiarea'
-                ? __('Created tickets per day (last 30 days)', 'advanceddashboard')
-                : __('Tickets by status', 'advanceddashboard'),
-            'options'       => $options,
-            'grid_x'        => $x,
-            'grid_y'        => $y,
-            'grid_w'        => $w,
-            'grid_h'        => $h,
-            'date_mod'      => $now,
-            'date_creation' => $now,
-        ]);
-    }
 }
 
 /**
@@ -275,6 +177,9 @@ function plugin_advanceddashboard_dashboard_cards($parm = null)
     global $DB;
 
     $cards = is_array($parm) ? $parm : [];
+    if (!\GlpiPlugin\Advanceddashboard\Access::read()) {
+        return $cards;
+    }
 
     // The hook is called several times per request by the core.
     static $own_cards = null;

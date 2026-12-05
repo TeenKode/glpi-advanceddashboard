@@ -61,13 +61,14 @@ class SourceProvider
         $mode  = in_array((string) $mode, ['flat', 'series'], true) ? (string) $mode : 'flat';
         $label = (string) ($params['label'] ?? '');
 
-        if (!Session::haveRight(Source::$rightname, READ)) {
+        if (!Access::read()) {
             return self::emptyResult($mode, $label);
         }
 
         $source = new Source();
         if (
             !$source->getFromDB((int) $source_id)
+            || !$source->can((int) $source_id, READ)
             || (int) $source->fields['is_active'] !== 1
             || (int) $source->fields['is_deleted'] === 1
         ) {
@@ -93,7 +94,7 @@ class SourceProvider
         }
 
         $out = [
-            'label' => $label,
+            'label' => SafeDisplay::chartText($label),
             'data'  => $built['data'],
         ];
         if ($mode === 'flat') {

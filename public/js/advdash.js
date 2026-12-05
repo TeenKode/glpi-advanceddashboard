@@ -149,6 +149,8 @@
             });
         }
         body.set('action', action);
+        var csrf = document.querySelector('input[name="advdash_csrf"]');
+        body.set('advdash_csrf', csrf ? csrf.value : '');
         return fetch(ajaxUrl(), {
             method: 'POST',
             credentials: 'same-origin',
@@ -175,9 +177,16 @@
             if (node.nodeType === 1 && node.tagName === 'SCRIPT') {
                 // Scripts created through createElement are executed on
                 // insertion (unlike the ones parsed by innerHTML).
+                // The GLPI chart renderer emits inline module scripts.
+                // Never activate arbitrary classic or external scripts.
+                if (node.type !== 'module' || node.getAttribute('src')) {
+                    return;
+                }
                 var script = document.createElement('script');
-                if (node.type) {
-                    script.type = node.type;
+                script.type = 'module';
+                var pageScript = document.querySelector('script[nonce]');
+                if (pageScript && pageScript.nonce) {
+                    script.nonce = pageScript.nonce;
                 }
                 script.textContent = node.textContent;
                 el.appendChild(script);
@@ -1155,7 +1164,7 @@
         // Auto refresh of the cards.
         $$('.advdash-card', gridEl).forEach(function (card) {
             var delay = parseInt(card.dataset.refresh, 10) || 0;
-            if (delay < 10) {
+            if (delay < 60) {
                 return;
             }
             window.setInterval(function () {

@@ -1,3 +1,15 @@
+## [1.0.1]
+
+- Isolate reporting SQL in a dedicated local read-only database connection; no privileged fallback.
+- Fail closed for non-global administrators, add explicit AJAX CSRF and source access checks.
+- Limit result size, enforce server timeout, audit query hashes, and deduplicate within a request.
+- Restrict visual editor metadata to approved reporting views and slow automatic refresh.
+- Refuse excessive reporting grants and validate chart URLs and stored options.
+- Add database isolation integration checks against MariaDB 11.4 in CI.
+- Add Russian localization including new security messages.
+- Stop seeding unrestricted demo queries; provide reporting-view examples for disk and printer statistics.
+- Add actual GLPI 12.0.3 installation, activation, browser preview and access checks.
+
 # Changelog
 
 Toutes les évolutions notables du plugin sont listées ici.
