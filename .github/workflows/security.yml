@@ -12,3 +12,48 @@ jobs:
           find . -name '*.php' -print0 | xargs -0 -n1 php -l
           php tests/security.php
           node --check public/js/advdash.js
+  mariadb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start isolated MariaDB 11.4
+        run: |
+          php -m | grep -qi pdo_mysql || (sudo apt-get update -qq && sudo apt-get install -y php-mysql)
+          mkdir -p "$RUNNER_TEMP/advdash-socket"
+          docker run --name advdash-db -d \
+            -e MARIADB_ROOT_PASSWORD=test-only-root-password \
+            -v "$RUNNER_TEMP/advdash-socket:/run/mysqld" mariadb:11.4
+          for i in $(seq 1 60); do
+            if docker exec advdash-db mariadb -h127.0.0.1 -uroot -ptest-only-root-password -e 'SELECT 1' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs advdash-db
+          exit 1
+      - name: Prepare isolated fixtures
+        run: |
+          docker exec -i advdash-db mariadb -uroot -ptest-only-root-password <<'SQL'
+          CREATE DATABASE glpi_private;
+          CREATE DATABASE advdash_reporting;
+          CREATE TABLE glpi_private.computers (id INT PRIMARY KEY, name VARCHAR(50));
+          INSERT INTO glpi_private.computers VALUES (1,'PC-01'),(2,'PC-02');
+          CREATE TABLE glpi_private.secrets (secret VARCHAR(50));
+          INSERT INTO glpi_private.secrets VALUES ('dummy-private-value');
+          CREATE USER 'advdash_reader'@'localhost' IDENTIFIED BY 'test-only-ci-password';
+          CREATE USER 'advdash_bad'@'localhost' IDENTIFIED BY 'test-only-ci-password';
+          CREATE USER 'advdash_definer'@'localhost' IDENTIFIED BY 'test-only-definer-password';
+          GRANT SELECT ON glpi_private.computers TO 'advdash_definer'@'localhost';
+          CREATE DEFINER='advdash_definer'@'localhost' SQL SECURITY DEFINER VIEW advdash_reporting.glpi_report_computers AS SELECT id,name FROM glpi_private.computers;
+          GRANT SELECT ON advdash_reporting.glpi_report_computers TO 'advdash_reader'@'localhost';
+          GRANT SELECT ON advdash_reporting.glpi_report_computers TO 'advdash_bad'@'localhost';
+          GRANT SELECT ON glpi_private.* TO 'advdash_bad'@'localhost';
+          SQL
+      - name: Verify real database permissions and limits
+        run: |
+          export ADVDASH_TEST_SOCKET="$RUNNER_TEMP/advdash-socket/mysqld.sock"
+          php tests/database.php
+          ADVDASH_TEST_BAD=1 php tests/database.php
+      - name: Remove isolated database
+        if: always()
+        run: docker rm -f advdash-db || true

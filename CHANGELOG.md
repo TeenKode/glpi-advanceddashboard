@@ -5,6 +5,7 @@
 - Limit result size, enforce server timeout, audit query hashes, and deduplicate within a request.
 - Restrict visual editor metadata to approved reporting views and slow automatic refresh.
 - Refuse excessive reporting grants and validate chart URLs and stored options.
+- Add database isolation integration checks against MariaDB 11.4 in CI.
 
 # Changelog
 

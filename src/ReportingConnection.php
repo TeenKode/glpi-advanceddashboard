@@ -129,6 +129,11 @@ final class ReportingConnection
         }
     }
 
+    public static function reset(): void
+    {
+        self::$pdo = null;
+    }
+
     public static function columns(string $table): array
     {
         if (!in_array($table, self::tables(), true)) {

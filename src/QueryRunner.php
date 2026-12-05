@@ -84,10 +84,13 @@ final class QueryRunner
                 if ($stmt instanceof \PDOStatement) {
                     $stmt->closeCursor();
                 }
-            } finally {
                 if ($started) {
                     $pdo->exec('ROLLBACK');
                 }
+            } catch (\Throwable) {
+                // A failed cleanup makes the connection unsuitable for reuse.
+                ReportingConnection::reset();
+            } finally {
                 error_log('[advanceddashboard] user=' . (int) \Session::getLoginUserID()
                     . ' query_sha256=' . hash('sha256', $sql) . ' status=' . $status
                     . ' duration_ms=' . (int) ((microtime(true) - $start) * 1000));
